@@ -1,0 +1,519 @@
+/* App.css - Fixed Stacking Context & Z-index Hierarchy */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #333;
+  line-height: 1.6;
+  min-height: 100vh;
+  /* CRITICAL: Ensure body doesn't create stacking context */
+  position: relative;
+  z-index: 1;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* CRITICAL: No stacking context creation */
+  position: relative;
+  z-index: 1;
+}
+
+/* Header Styles - FIXED: Proper z-index */
+.app-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100; /* This is fine, dropdown has 10000 */
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* CRITICAL: Ensure header doesn't create problematic stacking context */
+  isolation: auto; /* Override any isolation */
+}
+
+.header-content {
+  width: 100%;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.app-logo {
+  height: 70px;
+  width: 70px;
+  border-radius: 6px;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  max-width: fit-content;
+}
+
+.header-text h1 {
+  font-size: 1.6em;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.header-subtitle {
+  margin: 2px 0 0 0;
+  opacity: 0.9;
+  font-size: 0.85em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Main Layout - CRITICAL: No stacking context */
+.app-layout {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 80px);
+  position: relative;
+  z-index: 1; /* Lower than dropdown but creates proper context */
+}
+
+/* Sidebar Styles */
+.app-sidebar {
+  width: 70px;
+  background: #2c3e50;
+  color: white;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  position: sticky;
+  top: 80px;
+  height: calc(100vh - 80px);
+  overflow-y: auto;
+  z-index: 50; /* Lower than header */
+}
+
+.app-sidebar.expanded {
+  width: 280px;
+}
+
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.nav-section {
+  margin-bottom: 25px;
+  width: 100%;
+}
+
+.nav-section-title {
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #bdc3c7;
+  padding: 0 20px 8px 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #34495e;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease 0.1s;
+  line-height: 1.2;
+  width: 100%;
+}
+
+.app-sidebar.expanded .nav-section-title {
+  opacity: 1;
+}
+
+.nav-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  color: #ecf0f1;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  position: relative;
+  white-space: nowrap;
+  min-height: 48px;
+}
+
+.app-sidebar:not(.expanded) .nav-btn::after {
+  display: none;
+}
+
+.app-sidebar:not(.expanded) .nav-btn {
+  justify-content: center;
+  padding: 12px 0;
+  border-right: none;
+}
+
+.app-sidebar:not(.expanded) .nav-btn .nav-icon {
+  margin: 0 auto;
+}
+
+.app-sidebar.expanded .nav-btn.active {
+  background: #3498db;
+  color: white;
+  border-right: 3px solid #2980b9;
+}
+
+.app-sidebar:not(.expanded) .nav-btn.active {
+  background: rgba(52, 152, 219, 0.2);
+  border-right: 2px solid #3498db;
+}
+
+.app-sidebar.expanded .nav-btn {
+  justify-content: flex-start;
+  padding: 12px 20px;
+  text-align: left;
+}
+
+.nav-icon {
+  font-size: 1.4em;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.nav-text {
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  opacity: 0;
+  line-height: 1.2;
+  margin-left: 12px;
+  overflow: hidden;
+  max-width: 0;
+}
+
+.app-sidebar.expanded .nav-text {
+  opacity: 1;
+  max-width: 200px;
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding: 15px;
+  border-top: 1px solid #34495e;
+  text-align: center;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease 0.1s;
+  width: 100%;
+  background: #2c3e50;
+  position: relative;
+}
+
+.sidebar-footer::before,
+.sidebar-footer::after {
+  display: none;
+}
+
+.app-sidebar.expanded .sidebar-footer {
+  opacity: 1;
+  padding: 15px 20px;
+}
+
+.app-version {
+  font-size: 0.75em;
+  color: #7f8c8d;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Scrollbar */
+.app-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.app-sidebar::-webkit-scrollbar-track {
+  background: #34495e;
+}
+
+.app-sidebar::-webkit-scrollbar-thumb {
+  background: #34495e;
+  border-radius: 2px;
+}
+
+.app-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #6d7e8f;
+}
+
+.sidebar-footer:focus,
+.app-version:focus {
+  outline: none;
+}
+
+/* Main Content Area - CRITICAL FIX */
+.app-main {
+  flex: 1;
+  padding: 20px;
+  background: #f8f9fa;
+  min-height: calc(100vh - 80px);
+  margin-left: 0;
+  position: relative;
+  z-index: 1; /* Lower than dropdown */
+  /* CRITICAL: Ensure no stacking context interference */
+  transform: none;
+  opacity: 1;
+}
+
+.main-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ensure all module content is properly contained */
+.billing-form,
+.invoice-display,
+.service-history,
+.employee-management,
+.detailing,
+.billing-page {
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+  }
+  
+  .app-header {
+    height: 70px;
+    justify-content: flex-start;
+    z-index: 100; /* Maintain on mobile */
+  }
+  
+  .header-content {
+    padding: 0 15px;
+    justify-content: flex-start;
+  }
+  
+  .header-left {
+    justify-content: flex-start;
+  }
+  
+  .header-text {
+    align-items: flex-start;
+    text-align: left;
+  }
+  
+  .header-text h1 {
+    text-align: left;
+  }
+  
+  .header-subtitle {
+    text-align: left;
+  }
+  
+  .app-logo {
+    height: 35px;
+  }
+  
+  .header-text h1 {
+    font-size: 1.3em;
+  }
+  
+  .header-subtitle {
+    font-size: 0.8em;
+  }
+  
+  .app-sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    top: 0;
+    order: 2;
+    z-index: 50;
+  }
+  
+  .app-sidebar.expanded {
+    width: 100%;
+  }
+  
+  .sidebar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 5px;
+    flex-direction: row;
+  }
+  
+  .nav-section {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 120px;
+  }
+  
+  .nav-section-title {
+    display: none;
+  }
+  
+  .nav-btn {
+    padding: 10px 5px;
+    justify-content: center;
+    text-align: center;
+    border-radius: 6px;
+    font-size: 12px;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 50px;
+    width: auto;
+  }
+  
+  .nav-text {
+    display: block;
+    opacity: 1;
+    font-size: 10px;
+    line-height: 1.1;
+    margin-left: 0;
+    max-width: none;
+  }
+  
+  .sidebar-footer {
+    display: none;
+  }
+  
+  .app-main {
+    order: 1;
+    padding: 15px;
+    min-height: auto;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-text h1 {
+    font-size: 1.1em;
+  }
+  
+  .header-subtitle {
+    font-size: 0.75em;
+  }
+  
+  .app-main {
+    padding: 10px;
+  }
+  
+  .nav-btn {
+    min-width: 60px;
+    padding: 8px 3px;
+    font-size: 11px;
+  }
+  
+  .nav-icon {
+    font-size: 1.2em;
+  }
+  
+  .nav-text {
+    font-size: 9px;
+  }
+}
+
+/* Animation for smooth transitions */
+.app-sidebar,
+.nav-btn,
+.nav-text,
+.nav-section-title,
+.sidebar-footer {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Focus styles for accessibility */
+.nav-btn:focus-visible {
+  outline: 2px solid #3498db;
+  outline-offset: 2px;
+}
+
+.sidebar-footer:focus-visible,
+.app-version:focus-visible {
+  outline: none;
+}
+
+/* Loading state */
+.app-main.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Smooth icon animations */
+.nav-btn:hover .nav-icon {
+  transform: scale(1.1);
+}
+
+.nav-btn.active .nav-icon {
+  transform: scale(1.1);
+}
+
+/* CRITICAL: Z-index hierarchy definition */
+/* 
+  Body: z-index: 1
+  App Layout: z-index: 1  
+  Header: z-index: 100
+  Sidebar: z-index: 50
+  Main Content: z-index: 1
+  Dropdown: z-index: 10000 (HIGHEST - will appear above everything)
+*/

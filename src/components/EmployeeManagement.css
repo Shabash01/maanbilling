@@ -1,0 +1,1007 @@
+/* EmployeeManagement.css - Fixed Centering (Original Colors) */
+
+.employee-management {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* FIXED: Centered main heading with original color */
+.employee-management h2 {
+  text-align: center;
+  font-size: 2.5rem;
+  color: #333; /* Original color */
+  margin-bottom: 30px;
+  font-weight: 700;
+  padding: 10px 0;
+}
+
+.employee-nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #e9ecef;
+  justify-content: center; /* Center the nav buttons */
+}
+
+.employee-nav button {
+  padding: 15px 30px;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #495057;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.employee-nav button:hover {
+  color: #667eea;
+  background: #f8f9fa;
+}
+
+.employee-nav button.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+  background: white;
+}
+
+/* FIXED: Prevent zoom/scroll behavior and improve input styling */
+.salary-input-fixed {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.salary-input-fixed::-webkit-outer-spin-button,
+.salary-input-fixed::-webkit-inner-spin-button {
+  -webkit-appearance: none; /* Safari and Chrome */
+  margin: 0;
+}
+
+/* Ensure proper focus styling */
+.salary-input-group input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Improve input readability */
+.salary-input-group input {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Manage Profiles Page */
+.manage-profiles-page {
+  padding: 0;
+}
+
+/* Ensure the EmployeeProfileManager styles work well within the tab */
+.manage-profiles-page .employee-profile-manager {
+  max-width: none;
+  margin: 0;
+}
+
+.manage-profiles-page .manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.manage-profiles-page .manager-header h2 {
+  color: #333;
+  margin: 0;
+  font-size: 2rem;
+}
+
+.manage-profiles-page .add-employee-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid #667eea;
+}
+
+.manage-profiles-page .add-employee-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* Search section */
+.manage-profiles-page .search-section {
+  margin-bottom: 30px;
+}
+
+.manage-profiles-page .employee-search-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.manage-profiles-page .employee-search-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Manager content layout */
+.manage-profiles-page .manager-content {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 30px;
+  align-items: start;
+}
+
+/* Employees list section */
+.manage-profiles-page .employees-list-section h3 {
+  color: #333;
+  margin-bottom: 15px;
+  font-size: 1.3rem;
+}
+
+.manage-profiles-page .employees-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.manage-profiles-page .employee-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: white;
+}
+
+.manage-profiles-page .employee-list-item:hover {
+  border-color: #667eea;
+  transform: translateX(5px);
+}
+
+.manage-profiles-page .employee-list-item.selected {
+  border-color: #667eea;
+  background: #f0f4ff;
+}
+
+.manage-profiles-page .employee-list-pic {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #667eea;
+  flex-shrink: 0;
+}
+
+.manage-profiles-page .employee-list-placeholder {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: 2px solid #667eea;
+  flex-shrink: 0;
+}
+
+.manage-profiles-page .employee-list-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.manage-profiles-page .employee-list-name {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+  word-wrap: break-word;
+}
+
+.manage-profiles-page .employee-list-code {
+  color: #667eea;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #e7f3ff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  display: inline-block;
+}
+
+.manage-profiles-page .employee-list-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.manage-profiles-page .edit-btn-small,
+.manage-profiles-page .delete-btn-small {
+  padding: 6px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.3s;
+}
+
+.manage-profiles-page .edit-btn-small {
+  background: #17a2b8;
+  color: white;
+}
+
+.manage-profiles-page .edit-btn-small:hover {
+  background: #138496;
+}
+
+.manage-profiles-page .delete-btn-small {
+  background: #dc3545;
+  color: white;
+}
+
+.manage-profiles-page .delete-btn-small:hover {
+  background: #c82333;
+}
+
+/* Form and view sections */
+.manage-profiles-page .employee-form-section,
+.manage-profiles-page .employee-view-section {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 25px;
+  transition: all 0.3s;
+}
+
+.manage-profiles-page .employee-form-section:hover,
+.manage-profiles-page .employee-view-section:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.manage-profiles-page .form-header,
+.manage-profiles-page .view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.manage-profiles-page .form-header h3,
+.manage-profiles-page .view-header h3 {
+  color: #333;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.manage-profiles-page .close-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.manage-profiles-page .close-btn:hover {
+  background: #5a6268;
+  transform: scale(1.1);
+}
+
+/* Form styles */
+.manage-profiles-page .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.manage-profiles-page .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-profiles-page .form-group label {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #495057;
+}
+
+.manage-profiles-page .form-group input,
+.manage-profiles-page .form-group textarea {
+  padding: 10px 12px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.manage-profiles-page .form-group input:focus,
+.manage-profiles-page .form-group textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.manage-profiles-page .form-hint {
+  font-size: 0.8rem;
+  color: #6c757d;
+  margin-top: 4px;
+}
+
+/* Profile preview */
+.manage-profiles-page .profile-preview {
+  margin: 20px 0;
+}
+
+.manage-profiles-page .preview-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.manage-profiles-page .preview-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #667eea;
+}
+
+.manage-profiles-page .preview-placeholder {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  border: 3px solid #667eea;
+}
+
+/* Form actions */
+.manage-profiles-page .form-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.manage-profiles-page .save-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid #28a745;
+}
+
+.manage-profiles-page .save-btn:hover {
+  background: #218838;
+  border-color: #218838;
+  transform: translateY(-2px);
+}
+
+.manage-profiles-page .cancel-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid #6c757d;
+}
+
+.manage-profiles-page .cancel-btn:hover {
+  background: #5a6268;
+  border-color: #5a6268;
+  transform: translateY(-2px);
+}
+
+/* Employee details view */
+.manage-profiles-page .employee-details-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.manage-profiles-page .detail-profile {
+  display: flex;
+  justify-content: center;
+}
+
+.manage-profiles-page .detail-profile-pic {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #667eea;
+}
+
+.manage-profiles-page .detail-profile-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  border: 4px solid #667eea;
+}
+
+.manage-profiles-page .detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manage-profiles-page .detail-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.manage-profiles-page .detail-item strong {
+  color: #333;
+  margin-right: 8px;
+}
+
+.manage-profiles-page .view-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.manage-profiles-page .edit-btn {
+  background: #17a2b8;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid #17a2b8;
+  flex: 1;
+}
+
+.manage-profiles-page .edit-btn:hover {
+  background: #138496;
+  border-color: #138496;
+}
+
+.manage-profiles-page .delete-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid #dc3545;
+  flex: 1;
+}
+
+.manage-profiles-page .delete-btn:hover {
+  background: #c82333;
+  border-color: #c82333;
+}
+
+/* No employees message */
+.manage-profiles-page .no-employees {
+  text-align: center;
+  padding: 40px;
+  color: #6c757d;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+}
+
+.manage-profiles-page .no-employees p {
+  margin: 5px 0;
+}
+
+/* Today's Pay and Earning History pages */
+.today-pay-page h2,
+.earning-history-page h2 {
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 2rem;
+  text-align: center; /* Center sub-headings */
+}
+
+.page-date {
+  color: #6c757d;
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+  text-align: center; /* Center date */
+}
+
+.employees-salary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.employee-salary-card {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 20px;
+  transition: all 0.3s;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.employee-salary-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e9ecef;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.employee-profile-pic {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #667eea;
+  flex-shrink: 0;
+}
+
+.employee-profile-pic-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #667eea;
+  flex-shrink: 0;
+}
+
+.employee-avatar-placeholder {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border: 3px solid #667eea;
+  flex-shrink: 0;
+}
+
+.employee-avatar-placeholder-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  border: 3px solid #667eea;
+  flex-shrink: 0;
+}
+
+.employee-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.employee-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.employee-details h3 {
+  color: #667eea;
+  font-size: 1.3rem;
+  margin: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.employee-code {
+  background: #e7f3ff;
+  color: #667eea;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.salary-input-group {
+  margin-bottom: 20px;
+}
+
+.salary-input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #495057;
+}
+
+.salary-input-group input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  transition: border-color 0.3s;
+}
+
+.salary-input-group input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.today-earnings {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+
+.earning-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 1rem;
+}
+
+.earning-row.total {
+  border-top: 2px solid #667eea;
+  margin-top: 10px;
+  padding-top: 15px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #667eea;
+}
+
+.earning-row .amount {
+  font-weight: 600;
+  color: #28a745;
+}
+
+.earning-row.total .amount {
+  color: #667eea;
+}
+
+.earning-history-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.history-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.history-page-header h2 {
+  color: #333;
+  margin: 0;
+  font-size: 2rem;
+}
+
+.employee-filter {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.employee-filter label {
+  font-weight: 600;
+  color: #495057;
+  font-size: 1rem;
+}
+
+.employee-select {
+  padding: 10px 15px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #495057;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 200px;
+}
+
+.employee-select:hover {
+  border-color: #667eea;
+}
+
+.employee-select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.employee-history-card {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 25px;
+  transition: all 0.3s;
+}
+
+.employee-history-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.employee-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.employee-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.employee-info h3 {
+  color: #667eea;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.total-earnings-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  flex: 1;
+  min-width: 300px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.summary-item.total {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.summary-item .label {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.summary-item.total .label {
+  opacity: 0.9;
+}
+
+.summary-item .value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #28a745;
+}
+
+.summary-item.total .value {
+  color: white;
+}
+
+.history-table {
+  overflow-x: auto;
+}
+
+.history-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table th {
+  background: #667eea;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.history-table td {
+  padding: 12px;
+  border-bottom: 1px solid #dee2e6;
+  color: #495057;
+}
+
+.history-table tr:hover {
+  background: #f8f9fa;
+}
+
+.history-table .total-cell {
+  font-weight: 700;
+  color: #667eea;
+}
+
+.history-table .no-data {
+  text-align: center;
+  color: #6c757d;
+  padding: 30px;
+  font-style: italic;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .employee-management h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+  }
+  
+  .employee-nav {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .employee-nav button {
+    width: 100%;
+    max-width: 300px;
+    text-align: center;
+  }
+  
+  .manage-profiles-page .manager-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .manage-profiles-page .manager-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .manage-profiles-page .add-employee-btn {
+    width: 100%;
+    max-width: 300px;
+    text-align: center;
+  }
+  
+  .manage-profiles-page .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .manage-profiles-page .form-actions {
+    flex-direction: column;
+  }
+  
+  .manage-profiles-page .view-actions {
+    flex-direction: column;
+  }
+  
+  .employees-salary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-summary {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .total-earnings-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .history-table {
+    font-size: 0.9rem;
+  }
+
+  .history-page-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .employee-filter {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .employee-select {
+    width: 100%;
+    min-width: 100%;
+    max-width: 300px;
+  }
+  
+  .today-pay-page h2,
+  .earning-history-page h2 {
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-management {
+    padding: 15px;
+  }
+  
+  .employee-management h2 {
+    font-size: 1.8rem;
+  }
+  
+  .employee-nav button {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
+  
+  .today-pay-page h2,
+  .earning-history-page h2 {
+    font-size: 1.6rem;
+  }
+}

@@ -1,0 +1,615 @@
+/* BillingForm.css - FIXED Dropdown Issues */
+
+.billing-form {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  position: relative;
+  /* REMOVED: isolation: isolate - This was creating stacking context */
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+/* FIXED: Centered main heading with original color */
+.billing-form h2 {
+  color: #333;
+  margin-bottom: 30px;
+  font-size: 2rem;
+  text-align: center;
+  font-weight: 700;
+  width: 100%;
+}
+
+.billing-form h3 {
+  color: #667eea;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+  border-bottom: 2px solid #667eea;
+  padding-bottom: 10px;
+}
+
+.form-section {
+  margin-bottom: 30px;
+  padding: 25px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.form-group label {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #495057;
+  font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+  font-family: inherit;
+  /* REMOVED: position and z-index - Not needed */
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  /* REMOVED: z-index - Not needed */
+}
+
+.form-group input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.form-group input[type="number"]::-webkit-outer-spin-button,
+.form-group input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Phone number validation styles */
+.form-group input.error {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.form-group input:focus.error {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.error-message {
+  color: #dc3545;
+  font-size: 0.8rem;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.success-message {
+  color: #28a745;
+  font-size: 0.8rem;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+/* Services Grid */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 15px;
+}
+
+.service-card {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 15px;
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+.service-card:hover {
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.service-card.selected {
+  border-color: #667eea;
+  background: #f0f4ff;
+}
+
+.service-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.service-header input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.service-name {
+  flex: 1;
+  font-weight: 600;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.service-price {
+  font-weight: 600;
+  color: #28a745;
+  font-size: 1.1rem;
+}
+
+.service-description {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Employees Grid */
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.employee-card {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 12px;
+  transition: all 0.3s;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+.employee-card:hover {
+  border-color: #667eea;
+  transform: translateY(-2px);
+}
+
+.employee-card.selected {
+  border-color: #667eea;
+  background: #f0f4ff;
+}
+
+.employee-profile-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.employee-profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #667eea;
+}
+
+.employee-profile-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border: 2px solid #667eea;
+}
+
+.employee-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.employee-name {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.employee-code {
+  color: #667eea;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.employee-checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Price Summary */
+.price-summary {
+  background: white;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 20px;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-row.total {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #333;
+  border-top: 2px solid #667eea;
+  padding-top: 12px;
+  margin-top: 8px;
+}
+
+/* Buttons */
+.generate-invoice-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 20px;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+.generate-invoice-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.generate-invoice-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Info Messages */
+.info-message {
+  text-align: center;
+  color: #6c757d;
+  padding: 20px;
+  background: white;
+  border-radius: 6px;
+  border: 2px dashed #dee2e6;
+  font-style: italic;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+/* Money Input Styling */
+.money-input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #e1e8ed;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+  background: white;
+  position: relative;
+  /* REMOVED: z-index: 2 - Not needed */
+}
+
+.money-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  /* REMOVED: z-index - Not needed */
+}
+
+.money-input::-webkit-outer-spin-button,
+.money-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Discount row styling */
+.summary-row.discount {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+/* Action Buttons Container */
+.billing-action-buttons {
+  width: 100%;
+  position: relative;
+  /* REMOVED: z-index: 1 - Not needed */
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .billing-form {
+    padding: 15px;
+  }
+  
+  .billing-form h2 {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+  
+  .billing-form h3 {
+    font-size: 1.1rem;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-section {
+    padding: 15px;
+  }
+  
+  .employee-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .employee-profile-section {
+    width: 100%;
+  }
+  
+  .employee-checkbox {
+    align-self: flex-end;
+  }
+  
+  /* REMOVED: Mobile dropdown z-index fix - Not needed */
+}
+
+@media (max-width: 480px) {
+  .billing-form h2 {
+    font-size: 1.3rem;
+  }
+  
+  .billing-form h3 {
+    font-size: 1rem;
+  }
+  
+  .service-card {
+    padding: 12px;
+  }
+  
+  .employee-card {
+    padding: 10px;
+  }
+}
+
+/* Custom scrollbar for better UX */
+.billing-form ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.billing-form ::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.billing-form ::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.billing-form ::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* FIXED: Remove problematic z-index and isolation */
+.billing-form * {
+  box-sizing: border-box;
+}
+
+/* Add these styles to your existing BillingPage.css */
+
+/* Custom Dropdown Styles for Billing Page */
+.custom-dropdown {
+  position: relative;
+  width: 200px;
+}
+
+.dropdown-header {
+  padding: 10px 16px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+  min-height: 42px;
+}
+
+.dropdown-header:hover {
+  border-color: #667eea;
+}
+
+.custom-dropdown.open .dropdown-header {
+  border-color: #667eea;
+  border-radius: 6px 6px 0 0;
+}
+
+.dropdown-selected {
+  flex: 1;
+  font-size: 14px;
+  color: #333;
+}
+
+.dropdown-arrow {
+  transition: transform 0.3s ease;
+  font-size: 0.8rem;
+  color: #666;
+  margin-left: 8px;
+}
+
+.custom-dropdown.open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-portal-container {
+  position: fixed;
+  background: white;
+  border: 2px solid #667eea;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  max-height: 200px;
+  overflow: hidden;
+  z-index: 10000;
+  animation: dropdownFadeIn 0.2s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-list {
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+}
+
+.dropdown-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f8f9fa;
+  background: white;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.dropdown-item:hover {
+  background: #f8f9fa;
+}
+
+.dropdown-item.selected {
+  background: #667eea;
+  color: white;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item-label {
+  flex: 1;
+}
+
+.dropdown-check {
+  font-weight: bold;
+  margin-left: 8px;
+}
+
+/* Filter Group Styles */
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-group label {
+  font-weight: 600;
+  color: #495057;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* Mobile Responsiveness for Dropdown */
+@media (max-width: 768px) {
+  .custom-dropdown {
+    width: 150px;
+  }
+  
+  .dropdown-header {
+    padding: 8px 12px;
+    min-height: 38px;
+  }
+  
+  .dropdown-item {
+    padding: 10px 12px;
+  }
+}
