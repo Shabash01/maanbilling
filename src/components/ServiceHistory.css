@@ -2,6 +2,11 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
 .history-header {
@@ -9,10 +14,11 @@
 }
 
 .history-header h2 {
-  color: #333;
+  color: #ffffff;
   margin-bottom: 20px;
   font-size: 2rem;
   text-align: center;
+  text-shadow: 2px 2px 4px rgb(252, 247, 247);
 }
 
 .stats {
@@ -23,14 +29,15 @@
 }
 
 .stat-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: rgb(255, 255, 255);
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+  color: white;
   padding: 25px 20px;
   border-radius: 12px;
   text-align: center;
   box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border: 2px solid #fff;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(5px);
 }
 
 .stat-card:hover {
@@ -44,7 +51,7 @@
   opacity: 0.9;
   margin-bottom: 12px;
   font-weight: 500;
-  color:#667eea;
+  color: #ffffff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -53,7 +60,7 @@
   font-size: 2.2rem;
   font-weight: 700;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  color: #28a745;
+  color: #ffffff;
 }
 
 /* UPDATED: History controls with equal sizing */
@@ -63,10 +70,11 @@
   margin-bottom: 25px;
   flex-wrap: wrap;
   align-items: center;
-  background: #f8f9fa;
+  background: rgba(255, 255, 255, 0.12) !important;
   padding: 20px;
   border-radius: 10px;
-  border: 1px solid #e9ecef;
+  border: 1px solid rgba(233, 236, 239, 0.5);
+  backdrop-filter: blur(5px);
 }
 
 /* UPDATED: Search box with reduced size */
@@ -79,18 +87,25 @@
 .search-box input {
   width: 100%;
   padding: 12px 16px;
-  border: 2px solid #dee2e6;
+  border: 2px solid rgba(222, 226, 230, 0.8);
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.3s;
-  background: white;
-  height: 46px; /* Match dropdown height */
+  background: rgba(255, 255, 255, 0.9);
+  height: 46px;
+  color: #333;
+  backdrop-filter: blur(5px);
 }
 
 .search-box input:focus {
   outline: none;
   border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.search-box input::placeholder {
+  color: rgba(108, 117, 125, 0.8);
 }
 
 /* UPDATED: Sort controls with equal sizing */
@@ -105,9 +120,10 @@
 
 .sort-controls label {
   font-weight: 600;
-  color: #495057;
+  color: #ffffff;
   white-space: nowrap;
   margin: 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 /* UPDATED: Custom dropdown with equal sizing */
@@ -118,38 +134,45 @@
 
 .sort-dropdown .dropdown-header {
   padding: 12px 16px;
-  height: 46px; /* Match search input height */
+  height: 46px;
   font-size: 1rem;
-  border: 2px solid #dee2e6;
+  border: 2px solid rgba(222, 226, 230, 0.8);
   border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  backdrop-filter: blur(5px);
 }
 
 .sort-dropdown .dropdown-selected {
   font-size: 1rem;
+  color: #333;
 }
 
 .sort-dropdown.open .dropdown-header {
   border-color: #667eea;
+  background: rgba(255, 255, 255, 0.95);
 }
 
 .sort-dropdown .dropdown-header:hover {
   border-color: #667eea;
+  background: rgba(255, 255, 255, 0.95);
 }
 
 .sort-order-btn {
   padding: 12px 16px;
   border: 2px solid #667eea;
-  background: white;
+  background: rgba(255, 255, 255, 0);
   color: #667eea;
   border-radius: 8px;
   font-size: 1.2rem;
   cursor: pointer;
   transition: all 0.3s;
   min-width: 50px;
-  height: 46px; /* Match search and dropdown height */
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
+  backdrop-filter: blur(5px);
 }
 
 .sort-order-btn:hover {
@@ -164,12 +187,267 @@
   z-index: 100;
 }
 
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: rgba(248, 249, 250, 0);
+  border-radius: 12px;
+  border: 2px dashed rgba(222, 226, 230, 0.7);
+  color: #6c757d;
+  margin: 20px 0;
+  backdrop-filter: blur(5px);
+}
+
+.empty-state p {
+  margin: 10px 0;
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.empty-state button {
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-weight: 600;
+}
+
+.empty-state button:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.invoices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.invoice-card {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 2px solid rgba(233, 236, 239, 0.7);
+  border-radius: 12px;
+  padding: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(5px);
+}
+
+.invoice-card:hover {
+  border-color: #667eea;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.invoice-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid rgba(241, 243, 244, 0.7);
+}
+
+.invoice-card-id {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.invoice-card-id strong {
+  color: #667eea;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.invoice-date {
+  color: #6c757d;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.invoice-card-total {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #28a745;
+  text-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+}
+
+.invoice-card-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.invoice-card-info p {
+  margin: 10px 0;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.invoice-card-info strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.invoice-card-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.service-tag {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #667eea;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid #667eea;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+.service-tag:hover {
+  background: #667eea;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.service-tag.more {
+  background: rgba(248, 249, 250, 0.9);
+  color: #6c757d;
+  border-color: rgba(222, 226, 230, 0.7);
+}
+
+.service-tag.more:hover {
+  background: #6c757d;
+  color: white;
+}
+
+.tips-badge {
+  background: rgba(255, 243, 205, 0.9);
+  color: #856404;
+  padding: 6px 12px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-left: 8px;
+  border: 1px solid #ffc107;
+  backdrop-filter: blur(5px);
+}
+
+.invoice-employees {
+  margin: 12px 0;
+}
+
+.invoice-employees strong {
+  color: #585dec;
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.employees-list-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.employee-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #495057;
+  background: rgba(255, 255, 255, 0.12) !important;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(233, 236, 239, 0.7);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+.employee-item:hover {
+  background: rgba(233, 236, 239, 0.9);
+  transform: translateY(-1px);
+}
+
+.employee-profile-pic-tiny {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #667eea;
+  flex-shrink: 0;
+}
+
+.employee-avatar-placeholder-tiny {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid #667eea;
+  flex-shrink: 0;
+}
+
+/* Fix for default uploaded images size */
+.employee-profile-pic-tiny,
+.employee-avatar-placeholder-tiny {
+  width: 35px !important;
+  height: 35px !important;
+  min-width: 35px !important;
+  min-height: 35px !important;
+}
+
+/* Ensure consistent image sizing across the app */
+.employee-image-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.employee-image-container img,
+.employee-image-container .employee-avatar-placeholder {
+  width: 35px !important;
+  height: 35px !important;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* Ensure dropdown list appears above invoice cards */
+.dropdown-portal-container {
+  z-index: 10000 !important;
+}
+
+/* Remove old select styles since we're using CustomDropdown */
+.sort-controls select {
+  display: none;
+}
+
 /* Mobile responsiveness */
 @media (max-width: 768px) {
   .service-history {
     padding: 15px;
+    margin: 10px;
+    background: rgba(255, 255, 255, 0.9);
   }
-  
+
   .history-controls {
     flex-direction: column;
     gap: 15px;
@@ -190,7 +468,7 @@
     min-width: 120px;
     flex: 1;
   }
-  
+
   .sort-dropdown .dropdown-header {
     padding: 10px 12px;
     min-height: 44px;
@@ -198,11 +476,11 @@
   }
 
   .search-box input {
-    height: 44px; /* Adjust for mobile */
+    height: 44px;
   }
 
   .sort-order-btn {
-    height: 44px; /* Adjust for mobile */
+    height: 44px;
     padding: 10px 14px;
   }
 
@@ -278,251 +556,4 @@
     width: 100%;
     justify-content: flex-start;
   }
-}
-
-/* Rest of your existing CSS remains the same */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  border: 2px dashed #dee2e6;
-  color: #6c757d;
-  margin: 20px 0;
-}
-
-.empty-state p {
-  margin: 10px 0;
-  font-size: 1.1rem;
-}
-
-.empty-state button {
-  margin-top: 20px;
-  padding: 12px 24px;
-  background: #667eea;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-weight: 600;
-}
-
-.empty-state button:hover {
-  background: #5568d3;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-}
-
-.invoices-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.invoice-card {
-  background: white;
-  border: 2px solid #e9ecef;
-  border-radius: 12px;
-  padding: 25px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.invoice-card:hover {
-  border-color: #667eea;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
-}
-
-.invoice-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 2px solid #f1f3f4;
-}
-
-.invoice-card-id {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.invoice-card-id strong {
-  color: #667eea;
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-
-.invoice-date {
-  color: #6c757d;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.invoice-card-total {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #28a745;
-  text-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
-}
-
-.invoice-card-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
-}
-
-.invoice-card-info p {
-  margin: 10px 0;
-  color: #495057;
-  font-size: 1rem;
-}
-
-.invoice-card-info strong {
-  color: #333;
-  font-weight: 600;
-}
-
-.invoice-card-services {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.service-tag {
-  background: #e7f3ff;
-  color: #667eea;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  border: 1px solid #667eea;
-  transition: all 0.3s ease;
-}
-
-.service-tag:hover {
-  background: #667eea;
-  color: white;
-  transform: translateY(-2px);
-}
-
-.service-tag.more {
-  background: #f8f9fa;
-  color: #6c757d;
-  border-color: #dee2e6;
-}
-
-.service-tag.more:hover {
-  background: #6c757d;
-  color: white;
-}
-
-.tips-badge {
-  background: #fff3cd;
-  color: #856404;
-  padding: 6px 12px;
-  border-radius: 15px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-left: 8px;
-  border: 1px solid #ffc107;
-}
-
-.invoice-employees {
-  margin: 12px 0;
-}
-
-.invoice-employees strong {
-  color: #333;
-  display: block;
-  margin-bottom: 10px;
-  font-size: 1rem;
-}
-
-.employees-list-inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.employee-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #495057;
-  background: #f8f9fa;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
-  transition: all 0.3s ease;
-}
-
-.employee-item:hover {
-  background: #e9ecef;
-  transform: translateY(-1px);
-}
-
-.employee-profile-pic-tiny {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #667eea;
-  flex-shrink: 0;
-}
-
-.employee-avatar-placeholder-tiny {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  font-weight: 700;
-  border: 2px solid #667eea;
-  flex-shrink: 0;
-}
-
-/* Fix for default uploaded images size */
-.employee-profile-pic-tiny,
-.employee-avatar-placeholder-tiny {
-  width: 35px !important;
-  height: 35px !important;
-  min-width: 35px !important;
-  min-height: 35px !important;
-}
-
-/* Ensure consistent image sizing across the app */
-.employee-image-container {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.employee-image-container img,
-.employee-image-container .employee-avatar-placeholder {
-  width: 35px !important;
-  height: 35px !important;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-/* Ensure dropdown list appears above invoice cards */
-.dropdown-portal-container {
-  z-index: 10000 !important;
-}
-
-/* Remove old select styles since we're using CustomDropdown */
-.sort-controls select {
-  display: none; /* Hide the old select element */
 }

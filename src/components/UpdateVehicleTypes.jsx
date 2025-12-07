@@ -10,6 +10,7 @@ import {
   getVehicleTypeById,
   updateVehicleType
 } from "../config/vehicleTypes";
+import CustomDropdown from "./CustomDropdown";
 import "./UpdateVehicleTypes.css";
 
 // Available vehicle icons for selection
@@ -30,10 +31,10 @@ export default function UpdateVehicleTypes() {
   const [selectedVehicleIcon, setSelectedVehicleIcon] = useState("🚗");
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [selectedVehicleType, setSelectedVehicleType] = useState("");
-  
+
   // NEW: Search state for vehicle types and subtypes
   const [searchTerm, setSearchTerm] = useState("");
-  
+
   // State variables for editing
   const [editingVehicleType, setEditingVehicleType] = useState("");
   const [editingSubType, setEditingSubType] = useState("");
@@ -41,7 +42,7 @@ export default function UpdateVehicleTypes() {
   const [editedSubTypeName, setEditedSubTypeName] = useState("");
   const [editedVehicleIcon, setEditedVehicleIcon] = useState("");
   const [showEditIconPicker, setShowEditIconPicker] = useState(false);
-  
+
   const [newSubType, setNewSubType] = useState({
     vehicleTypeId: "",
     name: "",
@@ -77,13 +78,13 @@ export default function UpdateVehicleTypes() {
   // NEW: Filter vehicle types and subtypes based on search term
   const filteredVehicleTypes = allVehicleTypes.filter(vehicleType => {
     const vehicleMatches = vehicleType.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          vehicleType.icon.includes(searchTerm);
-    
+      vehicleType.icon.includes(searchTerm);
+
     const vehicleSubtypes = getSubtypesForVehicleType(vehicleType.id);
-    const subtypeMatches = vehicleSubtypes.some(subtype => 
+    const subtypeMatches = vehicleSubtypes.some(subtype =>
       subtype.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    
+
     return vehicleMatches || subtypeMatches;
   });
 
@@ -91,7 +92,7 @@ export default function UpdateVehicleTypes() {
   const getFilteredSubtypesForVehicleType = (vehicleTypeId) => {
     const vehicleSubtypes = getSubtypesForVehicleType(vehicleTypeId);
     if (!searchTerm) return vehicleSubtypes;
-    
+
     return vehicleSubtypes.filter(subtype =>
       subtype.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -103,12 +104,12 @@ export default function UpdateVehicleTypes() {
       alert("Please enter a vehicle type name");
       return;
     }
-    
+
     // Check if vehicle type already exists
     const existingType = allVehicleTypes.find(
       type => type.name.toLowerCase() === newVehicleName.toLowerCase()
     );
-    
+
     if (existingType) {
       alert(`Vehicle type "${newVehicleName}" already exists!`);
       return;
@@ -116,13 +117,13 @@ export default function UpdateVehicleTypes() {
 
     // Add the new vehicle type
     const newType = addVehicleType(newVehicleName, selectedVehicleIcon);
-    
+
     if (newType) {
       alert(`Vehicle type "${newVehicleName}" added successfully with icon ${selectedVehicleIcon}`);
       setNewVehicleName("");
       setSelectedVehicleIcon("🚗");
       setShowAddVehicle(false);
-      
+
       // Refresh the page to show the new vehicle type
       window.location.reload();
     } else {
@@ -170,11 +171,11 @@ export default function UpdateVehicleTypes() {
         const updatedSubType = updateVehicleSubtype(editingVehicleType, editingSubType, {
           name: editedSubTypeName
         });
-        
+
         if (updatedSubType) {
           successCount++;
           messages.push(`Sub-type name updated to "${editedSubTypeName}"`);
-          
+
           // Update local state
           const updatedSubtypes = getVehicleSubtypes();
           setSubtypes(updatedSubtypes);
@@ -201,7 +202,7 @@ export default function UpdateVehicleTypes() {
     }
 
     // Validate that at least one service has name and price
-    const validServices = newSubType.services.filter(service => 
+    const validServices = newSubType.services.filter(service =>
       service.name.trim() && service.price && !isNaN(service.price) && service.price > 0
     );
 
@@ -232,7 +233,7 @@ export default function UpdateVehicleTypes() {
       services: [{ name: "", description: "", price: "" }]
     });
     setShowAddSubType(false);
-    
+
     alert(`Subtype "${subtype.name}" added successfully!`);
   };
 
@@ -277,7 +278,7 @@ export default function UpdateVehicleTypes() {
 
       <div className="action-buttons">
         {/* Add Vehicle Button */}
-        <button 
+        <button
           className="btn btn-primary"
           onClick={() => setShowAddVehicle(!showAddVehicle)}
         >
@@ -285,7 +286,7 @@ export default function UpdateVehicleTypes() {
         </button>
 
         {/* Edit Vehicle Button */}
-        <button 
+        <button
           className="btn btn-secondary"
           onClick={() => setShowEditVehicle(!showEditVehicle)}
         >
@@ -293,7 +294,7 @@ export default function UpdateVehicleTypes() {
         </button>
 
         {/* Add Sub Type Button */}
-        <button 
+        <button
           className="btn btn-info"
           onClick={() => setShowAddSubType(!showAddSubType)}
         >
@@ -305,7 +306,7 @@ export default function UpdateVehicleTypes() {
       {showAddVehicle && (
         <div className="form-section">
           <h3>Add New Vehicle Type</h3>
-          
+
           {/* Vehicle Name Input */}
           <div className="form-group">
             <label>Vehicle Type Name *</label>
@@ -322,19 +323,19 @@ export default function UpdateVehicleTypes() {
           <div className="form-group">
             <label>Select Icon *</label>
             <div className="icon-selection-container">
-              <div 
+              <div
                 className="icon-preview"
                 onClick={() => setShowIconPicker(!showIconPicker)}
               >
                 <span className="selected-icon">{selectedVehicleIcon}</span>
                 <span className="icon-dropdown-arrow">▼</span>
               </div>
-              
+
               {showIconPicker && (
                 <div className="icon-picker-modal">
                   <div className="icon-picker-header">
                     <h4>Select an Icon</h4>
-                    <button 
+                    <button
                       className="close-icon-picker"
                       onClick={() => setShowIconPicker(false)}
                     >
@@ -362,12 +363,12 @@ export default function UpdateVehicleTypes() {
             <button onClick={handleAddVehicle} className="btn btn-success">
               Save Vehicle Type
             </button>
-            <button 
+            <button
               onClick={() => {
                 setShowAddVehicle(false);
                 setNewVehicleName("");
                 setSelectedVehicleIcon("🚗");
-              }} 
+              }}
               className="btn btn-cancel"
             >
               Cancel
@@ -380,40 +381,36 @@ export default function UpdateVehicleTypes() {
       {showEditVehicle && (
         <div className="form-section">
           <h3>Edit Vehicle Type</h3>
-          
+
           {/* Vehicle Type Dropdown */}
           <div className="form-group">
             <label>Vehicle Type</label>
-            <select 
+            <CustomDropdown
+              options={allVehicleTypes.map(type => ({
+                label: `${type.icon} ${type.name}`,
+                value: type.id
+              }))}
               value={editingVehicleType}
-              onChange={(e) => setEditingVehicleType(e.target.value)}
-              className="form-select"
-            >
-              <option value="">Select Vehicle Type to Edit</option>
-              {allVehicleTypes.map(type => (
-                <option key={type.id} value={type.id}>
-                  {type.icon} {type.name}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => setEditingVehicleType(value)}
+              placeholder="Select Vehicle Type to Edit"
+              className="form-select-dropdown"
+            />
           </div>
 
           {/* Sub-Type Dropdown - Only show if vehicle has sub-types */}
           {editingVehicleType && getSubtypesForVehicleType(editingVehicleType).length > 0 && (
             <div className="form-group">
               <label>Sub-Type</label>
-              <select 
+              <CustomDropdown
+                options={getSubtypesForVehicleType(editingVehicleType).map(subtype => ({
+                  label: subtype.name,
+                  value: subtype.id
+                }))}
                 value={editingSubType}
-                onChange={(e) => setEditingSubType(e.target.value)}
-                className="form-select"
-              >
-                <option value="">Select Sub-Type</option>
-                {getSubtypesForVehicleType(editingVehicleType).map(subtype => (
-                  <option key={subtype.id} value={subtype.id}>
-                    {subtype.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) => setEditingSubType(value)}
+                placeholder="Select Sub-Type"
+                className="form-select-dropdown"
+              />
             </div>
           )}
 
@@ -421,7 +418,7 @@ export default function UpdateVehicleTypes() {
           {editingVehicleType && (
             <div className="edit-fields">
               <h4>Edit Vehicle Details</h4>
-              
+
               {/* Edit Vehicle Name Field */}
               <div className="form-group">
                 <label>Edit Vehicle Name</label>
@@ -438,7 +435,7 @@ export default function UpdateVehicleTypes() {
               <div className="form-group">
                 <label>Edit Vehicle Icon</label>
                 <div className="icon-selection-container">
-                  <div 
+                  <div
                     className="icon-preview"
                     onClick={() => setShowEditIconPicker(!showEditIconPicker)}
                   >
@@ -446,12 +443,12 @@ export default function UpdateVehicleTypes() {
                     <span className="icon-dropdown-arrow">▼</span>
                     <span className="current-icon-label">Current Icon</span>
                   </div>
-                  
+
                   {showEditIconPicker && (
                     <div className="icon-picker-modal">
                       <div className="icon-picker-header">
                         <h4>Select a New Icon</h4>
-                        <button 
+                        <button
                           className="close-icon-picker"
                           onClick={() => setShowEditIconPicker(false)}
                         >
@@ -501,8 +498,8 @@ export default function UpdateVehicleTypes() {
             </div>
           )}
 
-          <button 
-            onClick={() => setShowEditVehicle(false)} 
+          <button
+            onClick={() => setShowEditVehicle(false)}
             className="btn btn-cancel"
           >
             Close
@@ -514,25 +511,23 @@ export default function UpdateVehicleTypes() {
       {showAddSubType && (
         <div className="form-section">
           <h3>Add New Vehicle Sub Type</h3>
-          
+
           {/* Vehicle Type Selection */}
           <div className="form-group">
             <label>Select Vehicle Type *</label>
-            <select
-              value={newSubType.vehicleTypeId}
-              onChange={(e) => setNewSubType(prev => ({
-                ...prev,
-                vehicleTypeId: e.target.value
+            <CustomDropdown
+              options={allVehicleTypes.map(type => ({
+                label: `${type.icon} ${type.name}`,
+                value: type.id
               }))}
-              className="form-select"
-            >
-              <option value="">Select Vehicle Type</option>
-              {allVehicleTypes.map(type => (
-                <option key={type.id} value={type.id}>
-                  {type.icon} {type.name}
-                </option>
-              ))}
-            </select>
+              value={newSubType.vehicleTypeId}
+              onChange={(value) => setNewSubType(prev => ({
+                ...prev,
+                vehicleTypeId: value
+              }))}
+              placeholder="Select Vehicle Type"
+              className="form-select-dropdown"
+            />
           </div>
 
           {/* Sub Type Name */}
@@ -591,9 +586,9 @@ export default function UpdateVehicleTypes() {
                 </div>
               </div>
             ))}
-            
-            <button 
-              type="button" 
+
+            <button
+              type="button"
               onClick={addServiceField}
               className="btn btn-outline"
             >
@@ -605,8 +600,8 @@ export default function UpdateVehicleTypes() {
             <button onClick={handleAddSubType} className="btn btn-success">
               Save Sub Type & Services
             </button>
-            <button 
-              onClick={() => setShowAddSubType(false)} 
+            <button
+              onClick={() => setShowAddSubType(false)}
               className="btn btn-cancel"
             >
               Cancel
@@ -619,7 +614,7 @@ export default function UpdateVehicleTypes() {
       <div className="subtypes-summary">
         <div className="subtypes-header">
           <h3>Existing Vehicle Types & Subtypes</h3>
-          
+
           {/* Search Bar */}
           <div className="search-container">
             <input
@@ -630,7 +625,7 @@ export default function UpdateVehicleTypes() {
               className="search-input"
             />
             {searchTerm && (
-              <button 
+              <button
                 onClick={() => setSearchTerm('')}
                 className="clear-search-btn"
                 title="Clear search"
@@ -646,7 +641,7 @@ export default function UpdateVehicleTypes() {
             {filteredVehicleTypes.map(vehicleType => {
               const filteredSubtypes = getFilteredSubtypesForVehicleType(vehicleType.id);
               const totalSubtypes = getSubtypesForVehicleType(vehicleType.id).length;
-              
+
               return (
                 <div key={vehicleType.id} className="vehicle-type-card">
                   <div className="vehicle-type-header">
@@ -658,7 +653,7 @@ export default function UpdateVehicleTypes() {
                       )}
                     </span>
                   </div>
-                  
+
                   {filteredSubtypes.length > 0 ? (
                     <ul>
                       {filteredSubtypes.map(subtype => (
@@ -690,12 +685,12 @@ export default function UpdateVehicleTypes() {
             )}
           </div>
         )}
-        
+
         {/* Search Summary */}
         {searchTerm && filteredVehicleTypes.length > 0 && (
           <div className="search-summary">
             <p>
-              Showing {filteredVehicleTypes.length} vehicle type{filteredVehicleTypes.length !== 1 ? 's' : ''} 
+              Showing {filteredVehicleTypes.length} vehicle type{filteredVehicleTypes.length !== 1 ? 's' : ''}
               matching "{searchTerm}"
             </p>
           </div>

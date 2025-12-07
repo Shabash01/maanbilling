@@ -19,8 +19,63 @@ export const getImagePath = (basePath, extensions = ['webp', 'jpg', 'jpeg', 'png
  * @param {string} basePath - Base path without extension
  * @returns {string[]} - Array of possible image paths
  */
-export const getAllImagePaths = (basePath) => {
-  const extensions = ['webp', 'jpg', 'jpeg', 'png'];
-  return extensions.map(ext => `${basePath}.${ext}`);
+
+// utils/imageLoader.js
+
+/**
+ * Utility to handle employee image loading with fallbacks
+ */
+
+// Default employee images (you can add these to your public folder)
+const DEFAULT_EMPLOYEE_IMAGES = {
+  'emp1': ['/employees/emp1.jpg', '/employees/emp1.png'],
+  'emp2': ['/employees/emp2.jpg', '/employees/emp2.png'],
+  'emp3': ['/employees/emp3.jpg', '/employees/emp3.png'],
+  'emp4': ['/employees/emp4.jpg', '/employees/emp4.png'],
+  'emp5': ['/employees/emp5.jpg', '/employees/emp5.png']
 };
 
+/**
+ * Get all possible image paths for an employee
+ */
+export const getAllImagePaths = (basePath) => {
+  if (!basePath) return [];
+  
+  // If basePath is already a full URL or data URL, return it
+  if (basePath.startsWith('http') || basePath.startsWith('data:image') || basePath.startsWith('blob:')) {
+    return [basePath];
+  }
+  
+  // If it's an employee ID like 'emp1', get default images
+  if (basePath in DEFAULT_EMPLOYEE_IMAGES) {
+    return DEFAULT_EMPLOYEE_IMAGES[basePath];
+  }
+  
+  // If it's a path like '/employees/emp1', try different extensions
+  const extensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+  return extensions.map(ext => `${basePath}${ext}`);
+};
+
+/**
+ * Check if an image exists
+ */
+export const checkImageExists = (url) => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+};
+
+/**
+ * Get the first available image from a list of paths
+ */
+export const getFirstAvailableImage = async (paths) => {
+  for (const path of paths) {
+    if (await checkImageExists(path)) {
+      return path;
+    }
+  }
+  return null;
+};

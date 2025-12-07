@@ -1,0 +1,319 @@
+.todays-expense {
+  padding: 30px;
+}
+
+.expense-section {
+  margin-bottom: 30px;
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 2px solid #e9ecef;
+  border-radius: 12px;
+}
+
+.expense-section h3 {
+  margin: 0 0 20px 0;
+  color: #ffffff;
+  font-size: 1.3rem;
+  text-align: center;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.input-group {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 15px;
+  align-items: start;
+}
+
+.input-group .custom-dropdown {
+  margin-top: 1px;
+}
+
+.form-select,
+.form-input {
+  padding: 12px 15px;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.form-select:focus,
+.form-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.total-display {
+  padding: 12px 15px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #28a745;
+  text-align: center;
+}
+
+.add-btn {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+/* Monthly Summary Styles */
+.monthly-summary {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.monthly-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.monthly-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+}
+
+.item-name {
+  font-weight: 600;
+  color: #333;
+}
+
+.item-price {
+  font-weight: 600;
+  color: #dc3545;
+}
+
+.monthly-total {
+  text-align: center;
+  padding: 15px;
+  background: #fff3cd;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  border: 1px solid #ffeaa7;
+}
+
+.save-monthly-btn {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.save-monthly-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(111, 66, 193, 0.3);
+}
+
+/* Table Styles */
+.expense-table-section {
+  margin-top: 30px;
+}
+
+.expense-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.expense-table th {
+  background: #667eea;
+  color: white;
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.expense-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #ecf0f1;
+}
+
+.type-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.type-badge.product {
+  background: #2980b9;
+  color: #2980b9;
+}
+
+.type-badge.custom {
+  background: #27ae60;
+  color: #27ae60;
+}
+
+.editable-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e1e8ed;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.editable-input:focus {
+  outline: none;
+  border-color: #3498db;
+}
+
+.total-cell {
+  font-weight: 600;
+  color: #27ae60;
+}
+
+.delete-btn {
+  padding: 8px 12px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.delete-btn:hover {
+  background: #c0392b;
+}
+
+.expense-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 8px;
+  border: 2px solid #e1e8ed;
+}
+
+.total-amount {
+  font-size: 1.3em;
+  color: #2c3e50;
+}
+
+.save-btn {
+  padding: 12px 25px;
+  background: #27ae60;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-btn:hover {
+  background: #219a52;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #7f8c8d;
+}
+
+.empty-icon {
+  font-size: 4em;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.reset-info {
+  margin-top: 20px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 6px;
+  color: #856404;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .input-group {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .expense-summary {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .monthly-items {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auto-save-indicator {
+  text-align: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: 8px;
+  color: #155724;
+}
+
+.auto-save-badge {
+  background: #28a745;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-right: 10px;
+}
+
+.auto-save-indicator small {
+  color: #02fd88;
+  font-weight: 500;
+}

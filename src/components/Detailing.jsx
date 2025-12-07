@@ -10,15 +10,53 @@ import CustomDropdown from "./CustomDropdown";
 // Local storage key for storing updated pricing and services
 const LOCAL_STORAGE_KEY = "maanWaterServicePricing";
 
-export default function Detailing() {
+export default function Detailing({ canAccessCompanyDetails = true }) {
   const allVehicleTypes = getAllVehicleTypes();
   const [vehicleTypeId, setVehicleTypeId] = useState("");
   const [selectedSubType, setSelectedSubType] = useState("");
   const [availableSubTypes, setAvailableSubTypes] = useState([]);
   const [serviceRows, setServiceRows] = useState([]);
   const [errors, setErrors] = useState({});
-  const [activeTab, setActiveTab] = useState("manage");
-  const [focusedInput, setFocusedInput] = useState(null); // ADD: Track focused input
+  const [activeTab, setActiveTab] = useState(() => {
+    // Load active tab from localStorage or default to "manage"
+    return localStorage.getItem('detailingActiveTab') || "manage";
+  });
+  const [focusedInput, setFocusedInput] = useState(null);
+
+  // Save active tab to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('detailingActiveTab', activeTab);
+    
+    // Also save to detailed state for better persistence
+    const detailingState = {
+      activeTab,
+      vehicleTypeId,
+      selectedSubType,
+      lastSaved: new Date().toISOString()
+    };
+    localStorage.setItem('detailingPageState', JSON.stringify(detailingState));
+  }, [activeTab, vehicleTypeId, selectedSubType]);
+
+  // Load detailed state from localStorage on component mount
+  useEffect(() => {
+    const savedDetailingState = localStorage.getItem('detailingPageState');
+    if (savedDetailingState) {
+      try {
+        const detailingState = JSON.parse(savedDetailingState);
+        if (detailingState.activeTab) {
+          setActiveTab(detailingState.activeTab);
+        }
+        if (detailingState.vehicleTypeId) {
+          setVehicleTypeId(detailingState.vehicleTypeId);
+        }
+        if (detailingState.selectedSubType) {
+          setSelectedSubType(detailingState.selectedSubType);
+        }
+      } catch (error) {
+        console.error('Error loading detailing state:', error);
+      }
+    }
+  }, []);
 
   // Convert vehicle types to dropdown options
   const vehicleOptions = allVehicleTypes.map(vt => ({
@@ -32,18 +70,17 @@ export default function Detailing() {
     label: subtype.name
   }));
 
-  // FIXED: Enhanced number input handler with better validation
+  // Enhanced number input handler with better validation
   const handleNumberInput = (id, field) => (e) => {
     const value = e.target.value;
     
     // Allow empty input, numbers, and decimal points
     if (value === '' || /^-?\d*\.?\d*$/.test(value)) {
-      // If input is being cleared or has valid number format, update state
       updateRow(id, field, value);
     }
   };
 
-  // FIXED: Handle focus to clear the initial zero
+  // Handle focus to clear the initial zero
   const handleInputFocus = (id, field) => (e) => {
     setFocusedInput(`${id}_${field}`);
     const currentRow = serviceRows.find(row => row.id === id);
@@ -55,7 +92,7 @@ export default function Detailing() {
     }
   };
 
-  // FIXED: Handle blur to format the value properly
+  // Handle blur to format the value properly
   const handleInputBlur = (id, field) => (e) => {
     setFocusedInput(null);
     const value = e.target.value;
@@ -64,7 +101,6 @@ export default function Detailing() {
     if (value === '' || value === '-') {
       updateRow(id, field, 0);
     } else {
-      // Ensure we have a valid number
       const numValue = parseFloat(value) || 0;
       updateRow(id, field, numValue);
     }
@@ -75,7 +111,6 @@ export default function Detailing() {
     if (vehicleTypeId) {
       const subtypes = getSubtypesByVehicleType(vehicleTypeId);
       setAvailableSubTypes(subtypes || []);
-      setSelectedSubType("");
     } else {
       setAvailableSubTypes([]);
       setSelectedSubType("");
@@ -114,6 +149,27 @@ export default function Detailing() {
     allData[storageKey] = serviceRows;
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allData));
   }, [serviceRows, vehicleTypeId, selectedSubType]);
+
+  // Redirect service providers away from company details tab
+  useEffect(() => {
+    if (activeTab === "companies" && !canAccessCompanyDetails) {
+      setActiveTab("manage");
+    }
+  }, [activeTab, canAccessCompanyDetails]);
+
+  // Enhanced tab change handler with persistence
+  const handleTabChange = (tabName) => {
+    setActiveTab(tabName);
+    
+    // Save tab-specific state
+    const tabState = {
+      tab: tabName,
+      timestamp: new Date().toISOString(),
+      vehicleTypeId,
+      selectedSubType
+    };
+    localStorage.setItem(`detailingTab_${tabName}`, JSON.stringify(tabState));
+  };
 
   // Add a new service row
   const addRow = () => {
@@ -245,23 +301,6 @@ export default function Detailing() {
     }
   };
 
-  // Reset form
-  const handleReset = () => {
-    if (serviceRows.length > 0) {
-      const confirmReset = window.confirm(
-        "Are you sure you want to reset? All unsaved changes will be lost."
-      );
-      if (!confirmReset) {
-        return;
-      }
-    }
-    setVehicleTypeId("");
-    setSelectedSubType("");
-    setAvailableSubTypes([]);
-    setServiceRows([]);
-    setErrors({});
-  };
-
   // Get current vehicle/subtype name for display
   const getCurrentSelectionName = () => {
     const vehicleType = allVehicleTypes.find(vt => vt.id === vehicleTypeId);
@@ -287,26 +326,42 @@ export default function Detailing() {
     <div className="detailing-container">
       <h2>🚗 Detailing Management</h2>
 
+      {/* Auto-save indicator */}
+      <div className="auto-save-indicator" style={{ 
+        marginBottom: '15px', 
+        padding: '8px 12px', 
+        background: 'rgba(102, 126, 234, 0.2)', 
+        borderRadius: '4px', 
+        fontSize: '12px',
+        color: 'rgba(255, 255, 255, 0.9)',
+        border: '1px solid rgba(102, 126, 234, 0.4)'
+      }}>
+        <span className="auto-save-badge">💾 Auto-saving</span>
+        <small> Tab selection and form state preserved on refresh</small>
+      </div>
+
       {/* Tab Navigation */}
       <div className="detailing-nav">
         <button
           className={activeTab === "manage" ? "active" : ""}
-          onClick={() => setActiveTab("manage")}
+          onClick={() => handleTabChange("manage")}
         >
           Manage Vehicle Services
         </button>
         <button
           className={activeTab === "types" ? "active" : ""}
-          onClick={() => setActiveTab("types")}
+          onClick={() => handleTabChange("types")}
         >
           Update Vehicle Types & Services
         </button>
-        <button
-          className={activeTab === "companies" ? "active" : ""}
-          onClick={() => setActiveTab("companies")}
-        >
-          Company Details
-        </button>
+        {canAccessCompanyDetails && (
+          <button
+            className={activeTab === "companies" ? "active" : ""}
+            onClick={() => handleTabChange("companies")}
+          >
+            Company Details
+          </button>
+        )}
       </div>
 
       {/* Manage Vehicle Services Tab */}
@@ -324,6 +379,7 @@ export default function Detailing() {
                   value={vehicleTypeId}
                   onChange={handleVehicleTypeChange}
                   placeholder="Select Vehicle Type"
+                  searchable={true}
                 />
               </div>
 
@@ -336,9 +392,10 @@ export default function Detailing() {
                     value={selectedSubType}
                     onChange={handleSubTypeChange}
                     placeholder="Select Sub Type (Optional)"
+                    searchable={true}
                   />
                   {selectedSubType && (
-                    <small style={{ color: '#667eea', marginTop: '5px', display: 'block' }}>
+                    <small style={{ color: 'rgba(102, 126, 234, 0.9)', marginTop: '5px', display: 'block' }}>
                       Managing services for {availableSubTypes.find(st => st.id === selectedSubType)?.name}
                     </small>
                   )}
@@ -396,6 +453,7 @@ export default function Detailing() {
                             onChange={(e) => updateRow(row.id, "serviceName", e.target.value)}
                             className={errors[row.id]?.serviceName ? "error" : ""}
                             placeholder="Service Name (Required)"
+                            onWheel={(e) => e.target.blur()}
                           />
                           {errors[row.id]?.serviceName && <span className="error-message">Service name is required</span>}
                         </td>
@@ -405,18 +463,25 @@ export default function Detailing() {
                             value={row.description}
                             onChange={(e) => updateRow(row.id, "description", e.target.value)}
                             placeholder="Description (Optional)"
+                            onWheel={(e) => e.target.blur()}
                           />
                         </td>
                         <td>
-                          {/* FIXED: Enhanced price input with proper handling */}
+                          {/* Enhanced price input with proper handling */}
                           <input
-                            type="text" // Changed from "number" to prevent browser auto-increment
-                            inputMode="decimal" // Better mobile keyboard
-                            pattern="[0-9]*\.?[0-9]*" // Allow numbers and decimals
+                            type="text"
+                            inputMode="decimal"
+                            pattern="[0-9]*\.?[0-9]*"
                             value={getPriceDisplayValue(row)}
                             onChange={handleNumberInput(row.id, "price")}
                             onFocus={handleInputFocus(row.id, "price")}
                             onBlur={handleInputBlur(row.id, "price")}
+                            onWheel={(e) => e.target.blur()}
+                            onKeyDown={(e) => {
+                              if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                e.preventDefault();
+                              }
+                            }}
                             className={`no-spinner salary-input-fixed ${errors[row.id]?.price ? "error" : ""}`}
                             placeholder="Price (Required)"
                           />
@@ -438,13 +503,13 @@ export default function Detailing() {
                   </tbody>
                   <tfoot>
                     <tr>
-                      <td colSpan="2" style={{ textAlign: 'right', fontWeight: '600', padding: '12px', background: '#f8f9fa' }}>
+                      <td colSpan="2" style={{ textAlign: 'right', fontWeight: '600', padding: '12px' }}>
                         Total Services:
                       </td>
-                      <td style={{ fontWeight: '600', padding: '12px', background: '#f8f9fa' }}>
+                      <td style={{ fontWeight: '600', padding: '12px' }}>
                         {serviceRows.length}
                       </td>
-                      <td style={{ background: '#f8f9fa' }}></td>
+                      <td></td>
                     </tr>
                   </tfoot>
                 </table>
@@ -465,16 +530,13 @@ export default function Detailing() {
             {/* Action Buttons */}
             <div className="detailing-actions">
               {vehicleTypeId && (
-                <>
-                  <button
-                    onClick={handleSave}
-                    disabled={!vehicleTypeId || serviceRows.length === 0}
-                    className="save-services-btn"
-                  >
-                    Save Services
-                  </button>
-                  
-                </>
+                <button
+                  onClick={handleSave}
+                  disabled={!vehicleTypeId || serviceRows.length === 0}
+                  className="save-services-btn"
+                >
+                  Save Services
+                </button>
               )}
             </div>
 
@@ -507,10 +569,27 @@ export default function Detailing() {
         </div>
       )}
 
-      {/* Company Details Tab */}
-      {activeTab === "companies" && (
+      {/* Company Details Tab - Only show if user has access */}
+      {activeTab === "companies" && canAccessCompanyDetails && (
         <div className="company-details-tab">
           <CompanyDetails />
+        </div>
+      )}
+
+      {/* Access Denied Message for Company Details */}
+      {activeTab === "companies" && !canAccessCompanyDetails && (
+        <div className="access-denied">
+          <div className="access-denied-content">
+            <span className="access-denied-icon">🚫</span>
+            <h2>Access Denied</h2>
+            <p>You don't have permission to access the Company Details section.</p>
+            <button 
+              className="access-denied-btn"
+              onClick={() => handleTabChange("manage")}
+            >
+              Go to Manage Services
+            </button>
+          </div>
         </div>
       )}
     </div>

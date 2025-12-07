@@ -1,20 +1,63 @@
+// config/employees.js
+
+// Default employees configuration
 const EMPLOYEES = {
-  EMP1: { id: 'emp1', name: 'Employee 1', code: 'EMP1', profilePic: '/employees/emp1' },
-  EMP2: { id: 'emp2', name: 'Employee 2', code: 'EMP2', profilePic: '/employees/emp2' },
-  EMP3: { id: 'emp3', name: 'Employee 3', code: 'EMP3', profilePic: '/employees/emp3' },
-  EMP4: { id: 'emp4', name: 'Employee 4', code: 'EMP4', profilePic: '/employees/emp4' },
-  EMP5: { id: 'emp5', name: 'Employee 5', code: 'EMP5', profilePic: '/employees/emp5' }
+  emp1: { 
+    id: 'emp1', 
+    name: 'Employee 1', 
+    code: 'EMP1', 
+    profilePic: '/employees/emp1' 
+  },
+  emp2: { 
+    id: 'emp2', 
+    name: 'Employee 2', 
+    code: 'EMP2', 
+    profilePic: '/employees/emp2' 
+  },
+  emp3: { 
+    id: 'emp3', 
+    name: 'Employee 3', 
+    code: 'EMP3', 
+    profilePic: '/employees/emp3' 
+  },
+  emp4: { 
+    id: 'emp4', 
+    name: 'Employee 4', 
+    code: 'EMP4', 
+    profilePic: '/employees/emp4' 
+  },
+  emp5: { 
+    id: 'emp5', 
+    name: 'Employee 5', 
+    code: 'EMP5', 
+    profilePic: '/employees/emp5' 
+  }
 };
 
 // Function to get an employee by ID
 const getEmployeeById = (id) => {
-  return Object.values(EMPLOYEES).find(emp => emp.id === id);
+  return EMPLOYEES[id];
 };
 
 // Function to get all employees
 const getAllEmployees = () => {
-  return Object.values(EMPLOYEES);  // This returns an array of all employee objects
+  return Object.values(EMPLOYEES);
 };
 
-// Export `EMPLOYEES`, `getEmployeeById`, and `getAllEmployees` separately
-export { EMPLOYEES, getEmployeeById, getAllEmployees };
+// Load employees from localStorage or use defaults
+const loadEmployees = () => {
+  try {
+    const savedEmployees = localStorage.getItem('maanWaterServiceEmployees');
+    if (savedEmployees) {
+      const parsed = JSON.parse(savedEmployees);
+      return Array.isArray(parsed) ? parsed : getAllEmployees();
+    }
+  } catch (error) {
+    console.error('Error loading employees from localStorage:', error);
+  }
+  return getAllEmployees();
+};
+
+// Export functions and default employees
+export { EMPLOYEES, getEmployeeById, getAllEmployees, loadEmployees };
+export default getAllEmployees;

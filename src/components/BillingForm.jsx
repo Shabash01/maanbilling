@@ -7,9 +7,11 @@ import EmployeeImage from "./EmployeeImage";
 import CustomDropdown from "./CustomDropdown";
 import "./BillingForm.css";
 import { getAllImagePaths } from '../utils/imageLoader';
+import googleSheetsService from "../services/googleSheetsService"; // ✅ IMPORT ADDED
 
 const LOCAL_STORAGE_KEY = "maanWaterServicePricing";
 const COMPANY_STORAGE_KEY = "maanWaterCompanyDetails";
+const INVOICES_KEY = "maanWaterServiceInvoices"; // Add this constant
 
 function BillingForm({ employees, onInvoiceGenerated }) {
   const [customerName, setCustomerName] = useState("");
@@ -25,7 +27,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
   const [notes, setNotes] = useState("");
   const [additionalCharge, setAdditionalCharge] = useState("");
   const [discount, setDiscount] = useState("");
-  
+
   const [selectedCompany, setSelectedCompany] = useState("");
   const [companyList, setCompanyList] = useState([]);
   const [vehicleTypes, setVehicleTypes] = useState(getAllVehicleTypes());
@@ -66,11 +68,11 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     };
 
     loadCompanies();
-    
+
     const handleFocus = () => {
       loadCompanies();
     };
-    
+
     window.addEventListener('focus', handleFocus);
     return () => {
       window.removeEventListener('focus', handleFocus);
@@ -85,13 +87,13 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     };
 
     refreshVehicleTypes();
-    
+
     const handleFocus = () => {
       refreshVehicleTypes();
     };
-    
+
     window.addEventListener('focus', handleFocus);
-    
+
     return () => {
       window.removeEventListener('focus', handleFocus);
     };
@@ -119,11 +121,11 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     const loadCustomServices = () => {
       try {
         const savedData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
-        
+
         // Create storage key same as in Detailing component
         const storageKey = selectedSubType ? `${vehicleType}_${selectedSubType}` : vehicleType;
         const savedServices = savedData[storageKey] || [];
-        
+
         // Transform saved services to match the service format
         const transformedServices = savedServices.map(service => ({
           id: service.serviceId,
@@ -133,7 +135,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
           isCustom: true, // Mark as custom service
           vehicleTypes: [vehicleType] // Add vehicle type for filtering
         }));
-        
+
         setCustomServices(transformedServices);
       } catch (error) {
         console.error('Error loading custom services:', error);
@@ -142,12 +144,12 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     };
 
     loadCustomServices();
-    
+
     // Also reload when window gets focus (in case Detailing page was updated)
     const handleFocus = () => {
       loadCustomServices();
     };
-    
+
     window.addEventListener('focus', handleFocus);
     return () => {
       window.removeEventListener('focus', handleFocus);
@@ -157,7 +159,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
   // FIXED: Improved number input handler that prevents all unwanted increment/decrement
   const handleNumberInput = (setter) => (e) => {
     const value = e.target.value;
-    
+
     // Allow empty string, numbers, and decimal point
     if (value === '' || /^\d*\.?\d*$/.test(value)) {
       setter(value);
@@ -170,7 +172,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
       setter('');
       return;
     }
-    
+
     // Format to 2 decimal places if it's a valid number
     const numValue = parseFloat(currentValue);
     if (!isNaN(numValue) && numValue >= 0) {
@@ -183,11 +185,11 @@ function BillingForm({ employees, onInvoiceGenerated }) {
   // FIXED: Function to handle phone number input - enforce 10-digit Indian format
   const handlePhoneChange = (e) => {
     const value = e.target.value.replace(/[^0-9]/g, '');
-    
+
     // Limit to 10 digits
     if (value.length <= 10) {
       setCustomerPhone(value);
-      
+
       // Validate phone number in real-time
       if (value.length > 0 && value.length !== 10) {
         setPhoneError("Phone number must be exactly 10 digits");
@@ -201,7 +203,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
   const handleEmailChange = (e) => {
     const value = e.target.value;
     setCustomerEmail(value);
-    
+
     // Validate email in real-time if not empty
     if (value && !validateEmail(value)) {
       setEmailError("Please enter a valid email address");
@@ -285,15 +287,15 @@ function BillingForm({ employees, onInvoiceGenerated }) {
       const subtypeDefaultServices = getSubtypeServices();
       return [...subtypeDefaultServices, ...customServices];
     }
-    
+
     if (!vehicleType) return [];
-    
+
     // Get default services for vehicle type
     const defaultServices = [];
-    
+
     Object.keys(SERVICES || {}).forEach(key => {
       const service = SERVICES[key];
-      
+
       if (service && service.vehicleTypes && Array.isArray(service.vehicleTypes)) {
         if (service.vehicleTypes.includes(vehicleType)) {
           defaultServices.push({
@@ -303,7 +305,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
         }
       }
     });
-    
+
     // COMBINE default services with custom services
     return [...defaultServices, ...customServices];
   };
@@ -323,7 +325,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     const tipsAmount = parseFloat(tips) || 0;
     const additionalChargeAmount = parseFloat(additionalCharge) || 0;
     const discountAmount = parseFloat(discount) || 0;
-    
+
     return subtotal + tipsAmount + additionalChargeAmount - discountAmount;
   };
 
@@ -348,7 +350,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     const items = selectedServices.map((serviceId) => {
       const availableServices = getAvailableServices();
       const selectedService = availableServices.find(s => s.id === serviceId);
-      
+
       return {
         vehicleTypeId: vehicleType,
         serviceId,
@@ -381,7 +383,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
     const currentVehicleType = vehicleTypes.find(vt => vt.id === vehicleType);
 
     // Get selected company details if any
-    const selectedCompanyDetails = selectedCompany ? 
+    const selectedCompanyDetails = selectedCompany ?
       companyList.find(company => company.id === selectedCompany) : null;
 
     const invoice = {
@@ -414,6 +416,40 @@ function BillingForm({ employees, onInvoiceGenerated }) {
       notes,
     };
 
+    // ✅ UPDATED: Save invoice locally and sync to Google Sheets
+    try {
+      const serviceInvoices = JSON.parse(localStorage.getItem(INVOICES_KEY)) || [];
+      const updatedServiceInvoices = [...serviceInvoices, invoice];
+
+      // Save to localStorage (instant, no blocking)
+      try {
+        localStorage.setItem(INVOICES_KEY, JSON.stringify(updatedServiceInvoices));
+        console.log('✅ Invoice saved to localStorage');
+      } catch (storageError) {
+        // If storage full, keep only last 50 invoices
+        const trimmedInvoices = updatedServiceInvoices.slice(-50);
+        localStorage.setItem(INVOICES_KEY, JSON.stringify(trimmedInvoices));
+        console.warn('⚠️ Storage trimmed to last 50 invoices');
+      }
+
+      // Sync to Google Sheets (background, non-blocking)
+      googleSheetsService.saveInvoice(invoice).then(result => {
+        if (result.success) {
+          console.log('✅ Invoice synced to Google Sheets');
+        } else {
+          console.warn('⚠️ Invoice saved locally but not synced to cloud:', result.error);
+        }
+      }).catch(err => {
+        console.error('❌ Google Sheets sync error (invoice still saved locally):', err);
+      });
+
+    } catch (error) {
+      console.error('Error saving invoice:', error);
+      alert("❌ Error saving invoice. Please try again.");
+      return; // Don't return early - still call onInvoiceGenerated
+    }
+
+    // Call the callback to redirect to current invoice
     onInvoiceGenerated(invoice);
   };
 
@@ -526,7 +562,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
               {vehicleTypes.length} vehicle types loaded
             </small>
           </div>
-          
+
           {/* Sub Type Selection */}
           {availableSubTypes.length > 0 && (
             <div className="form-group">
@@ -544,7 +580,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
               )}
             </div>
           )}
-          
+
           <div className="form-group">
             <label>License Plate</label>
             <input
@@ -565,7 +601,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
             {availableServices.length > 0 ? (
               availableServices.map((service) => {
                 const isSelected = selectedServices.includes(service.id);
-                
+
                 return (
                   <div
                     key={service.id}
@@ -584,10 +620,10 @@ function BillingForm({ employees, onInvoiceGenerated }) {
                       <span className="service-name">
                         {service.name}
                         {service.isCustom && (
-                          <span style={{color: '#667eea', fontSize: '0.8em', marginLeft: '5px'}}>(Custom)</span>
+                          <span style={{ color: '#667eea', fontSize: '0.8em', marginLeft: '5px' }}>(Custom)</span>
                         )}
                         {selectedSubType && !service.isCustom && (
-                          <span style={{color: '#28a745', fontSize: '0.8em', marginLeft: '5px'}}>(Subtype)</span>
+                          <span style={{ color: '#28a745', fontSize: '0.8em', marginLeft: '5px' }}>(Subtype)</span>
                         )}
                       </span>
                       <span className="service-price">₹{service.price}</span>
@@ -606,7 +642,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
         ) : (
           <p className="info-message">Please select a vehicle type to see available services</p>
         )}
-        
+
         {/* Show custom services count */}
         {vehicleType && customServices.length > 0 && (
           <div style={{ marginTop: '15px', padding: '10px', background: '#e7f3ff', borderRadius: '6px', borderLeft: '4px solid #667eea' }}>
@@ -625,7 +661,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
           <div className="employees-grid">
             {(employees && employees.length > 0 ? employees : getAllEmployees()).map((emp) => {
               const isSelected = selectedEmployees.includes(emp.id);
-              
+
               return (
                 <div
                   key={emp.id}
@@ -684,7 +720,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
           />
         </div>
       </div>
-              
+
       {/* Additional Notes and Charge */}
       <div className="form-section">
         <h3>Additional Information</h3>
@@ -735,7 +771,7 @@ function BillingForm({ employees, onInvoiceGenerated }) {
           {tips && parseFloat(tips) > 0 && (
             <div className="summary-row">
               <span>Tips:</span>
-            <span>₹{parseFloat(tips).toFixed(2)}</span>
+              <span>₹{parseFloat(tips).toFixed(2)}</span>
             </div>
           )}
           {additionalCharge && parseFloat(additionalCharge) > 0 && (
@@ -759,9 +795,9 @@ function BillingForm({ employees, onInvoiceGenerated }) {
 
       {/* Action Buttons */}
       <div className="billing-action-buttons">
-        <button 
-          className="generate-invoice-btn" 
-          onClick={handleGenerateInvoice} 
+        <button
+          className="generate-invoice-btn"
+          onClick={handleGenerateInvoice}
           disabled={!customerName || !vehicleType || selectedServices.length === 0 || selectedEmployees.length === 0 || hasValidationErrors()}
         >
           Generate Invoice

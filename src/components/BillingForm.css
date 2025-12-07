@@ -1,518 +1,157 @@
-/* BillingForm.css - FIXED Dropdown Issues */
+/* BillingForm.css - UPDATED with Transparent Classic Design */
 
 .billing-form {
   max-width: 1000px;
   margin: 0 auto;
   padding: 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   position: relative;
-  /* REMOVED: isolation: isolate - This was creating stacking context */
-  /* REMOVED: z-index: 1 - Not needed */
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  /* Remove isolation to allow dropdowns to break out */
+  isolation: auto;
 }
 
-/* FIXED: Centered main heading with original color */
 .billing-form h2 {
-  color: #333;
+  color: #ffffff;
   margin-bottom: 30px;
-  font-size: 2rem;
+  font-size: 2.2rem;
   text-align: center;
   font-weight: 700;
-  width: 100%;
+  background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: #f2f6f6f5;
+  background-clip: text;
+  padding: 10px 0;
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .billing-form h3 {
-  color: #667eea;
+  color: #ffffff;
   margin-bottom: 20px;
-  font-size: 1.3rem;
-  border-bottom: 2px solid #667eea;
-  padding-bottom: 10px;
+  font-size: 1.4rem;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 12px;
+  font-weight: 600;
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.billing-form h3::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+  border-radius: 3px;
 }
 
 .form-section {
-  margin-bottom: 30px;
-  padding: 25px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
+  margin-bottom: 35px;
+  padding: 28px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
   position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
+  overflow: visible;
+  z-index: 1;
+}
+
+.form-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+  z-index: 1;
+}
+
+.form-section:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(255, 255, 255, 0.1);
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.12) !important;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  position: relative;
+  z-index: 2;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
   position: relative;
+  z-index: 10;
 }
 
-.form-group label {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #495057;
-  font-size: 0.9rem;
-}
+/* ===== ENHANCED DROPDOWN Z-INDEX FIXES ===== */
 
-.form-group input,
-.form-group select,
-.form-group textarea {
-  padding: 12px;
-  border: 2px solid #dee2e6;
-  border-radius: 6px;
-  font-size: 1rem;
-  transition: border-color 0.3s;
-  font-family: inherit;
-  /* REMOVED: position and z-index - Not needed */
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #667eea;
-  /* REMOVED: z-index - Not needed */
-}
-
-.form-group input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.form-group input[type="number"]::-webkit-outer-spin-button,
-.form-group input[type="number"]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.no-spinner {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.no-spinner::-webkit-outer-spin-button,
-.no-spinner::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Phone number validation styles */
-.form-group input.error {
-  border-color: #dc3545;
-  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
-}
-
-.form-group input:focus.error {
-  border-color: #dc3545;
-  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
-}
-
-.error-message {
-  color: #dc3545;
-  font-size: 0.8rem;
-  margin-top: 5px;
-  font-weight: 500;
-}
-
-.success-message {
-  color: #28a745;
-  font-size: 0.8rem;
-  margin-top: 5px;
-  font-weight: 500;
-}
-
-/* Services Grid */
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 15px;
-}
-
-.service-card {
-  background: white;
-  border: 2px solid #dee2e6;
-  border-radius: 8px;
-  padding: 15px;
-  transition: all 0.3s;
-  cursor: pointer;
-  position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
-}
-
-.service-card:hover {
-  border-color: #667eea;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
-}
-
-.service-card.selected {
-  border-color: #667eea;
-  background: #f0f4ff;
-}
-
-.service-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.service-header input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-}
-
-.service-name {
-  flex: 1;
-  font-weight: 600;
-  color: #333;
-  font-size: 1.1rem;
-}
-
-.service-price {
-  font-weight: 600;
-  color: #28a745;
-  font-size: 1.1rem;
-}
-
-.service-description {
-  color: #6c757d;
-  font-size: 0.9rem;
-  margin: 0;
-  line-height: 1.4;
-}
-
-/* Employees Grid */
-.employees-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
-}
-
-.employee-card {
-  background: white;
-  border: 2px solid #dee2e6;
-  border-radius: 8px;
-  padding: 12px;
-  transition: all 0.3s;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
-}
-
-.employee-card:hover {
-  border-color: #667eea;
-  transform: translateY(-2px);
-}
-
-.employee-card.selected {
-  border-color: #667eea;
-  background: #f0f4ff;
-}
-
-.employee-profile-section {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-}
-
-.employee-profile-pic {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #667eea;
-}
-
-.employee-profile-placeholder {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  font-weight: 700;
-  border: 2px solid #667eea;
-}
-
-.employee-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.employee-name {
-  font-weight: 600;
-  color: #333;
-  font-size: 0.9rem;
-}
-
-.employee-code {
-  color: #667eea;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.employee-checkbox input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
-
-/* Price Summary */
-.price-summary {
-  background: white;
-  border: 2px solid #e9ecef;
-  border-radius: 8px;
-  padding: 20px;
-  margin-top: 20px;
-  position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #dee2e6;
-}
-
-.summary-row:last-child {
-  border-bottom: none;
-}
-
-.summary-row.total {
-  font-weight: 700;
-  font-size: 1.2rem;
-  color: #333;
-  border-top: 2px solid #667eea;
-  padding-top: 12px;
-  margin-top: 8px;
-}
-
-/* Buttons */
-.generate-invoice-btn {
-  width: 100%;
-  padding: 15px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1.2rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-  margin-top: 20px;
-  position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
-}
-
-.generate-invoice-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-}
-
-.generate-invoice-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* Info Messages */
-.info-message {
-  text-align: center;
-  color: #6c757d;
-  padding: 20px;
-  background: white;
-  border-radius: 6px;
-  border: 2px dashed #dee2e6;
-  font-style: italic;
-  position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
-}
-
-/* Money Input Styling */
-.money-input {
-  width: 100%;
-  padding: 12px 15px;
-  border: 2px solid #e1e8ed;
-  border-radius: 8px;
-  font-size: 14px;
-  transition: border-color 0.3s;
-  background: white;
-  position: relative;
-  /* REMOVED: z-index: 2 - Not needed */
-}
-
-.money-input:focus {
-  outline: none;
-  border-color: #3498db;
-  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-  /* REMOVED: z-index - Not needed */
-}
-
-.money-input::-webkit-outer-spin-button,
-.money-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Discount row styling */
-.summary-row.discount {
-  color: #dc3545;
-  font-weight: 600;
-}
-
-/* Action Buttons Container */
-.billing-action-buttons {
-  width: 100%;
-  position: relative;
-  /* REMOVED: z-index: 1 - Not needed */
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .billing-form {
-    padding: 15px;
-  }
-  
-  .billing-form h2 {
-    font-size: 1.5rem;
-    margin-bottom: 20px;
-  }
-  
-  .billing-form h3 {
-    font-size: 1.1rem;
-  }
-  
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .services-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .employees-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .form-section {
-    padding: 15px;
-  }
-  
-  .employee-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  
-  .employee-profile-section {
-    width: 100%;
-  }
-  
-  .employee-checkbox {
-    align-self: flex-end;
-  }
-  
-  /* REMOVED: Mobile dropdown z-index fix - Not needed */
-}
-
-@media (max-width: 480px) {
-  .billing-form h2 {
-    font-size: 1.3rem;
-  }
-  
-  .billing-form h3 {
-    font-size: 1rem;
-  }
-  
-  .service-card {
-    padding: 12px;
-  }
-  
-  .employee-card {
-    padding: 10px;
-  }
-}
-
-/* Custom scrollbar for better UX */
-.billing-form ::-webkit-scrollbar {
-  width: 8px;
-}
-
-.billing-form ::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
-}
-
-.billing-form ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
-}
-
-.billing-form ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-/* FIXED: Remove problematic z-index and isolation */
-.billing-form * {
-  box-sizing: border-box;
-}
-
-/* Add these styles to your existing BillingPage.css */
-
-/* Custom Dropdown Styles for Billing Page */
 .custom-dropdown {
   position: relative;
-  width: 200px;
+  width: 100%;
+  z-index: 1000;
 }
 
 .dropdown-header {
-  padding: 10px 16px;
-  border: 2px solid #dee2e6;
-  border-radius: 6px;
-  background: white;
+  padding: 14px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(10px);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
   transition: all 0.3s ease;
-  min-height: 42px;
+  min-height: 50px;
+  font-size: 1rem;
+  position: relative;
+  z-index: 1001;
+  color: #ffffff;
 }
 
 .dropdown-header:hover {
-  border-color: #667eea;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.15) !important;
 }
 
 .custom-dropdown.open .dropdown-header {
-  border-color: #667eea;
-  border-radius: 6px 6px 0 0;
+  border-color: rgba(255, 255, 255, 0.6);
+  border-radius: 8px 8px 0 0;
+  z-index: 1003;
 }
 
 .dropdown-selected {
   flex: 1;
   font-size: 14px;
-  color: #333;
+  color: #ffffff !important;
 }
 
 .dropdown-arrow {
   transition: transform 0.3s ease;
   font-size: 0.8rem;
-  color: #666;
+  color: rgba(255, 255, 255, 0.7);
   margin-left: 8px;
 }
 
@@ -520,54 +159,64 @@
   transform: rotate(180deg);
 }
 
+/* DROPDOWN PORTAL - CRITICAL Z-INDEX FIX */
 .dropdown-portal-container {
-  position: fixed;
-  background: white;
-  border: 2px solid #667eea;
+  position: fixed !important;
+  background: rgba(40, 40, 40, 0.95) !important;
+  backdrop-filter: blur(20px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: none;
-  border-radius: 0 0 6px 6px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  max-height: 200px;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  max-height: 250px;
   overflow: hidden;
-  z-index: 10000;
+  z-index: 9999 !important;
   animation: dropdownFadeIn 0.2s ease-out;
+  transform: translateZ(0);
+  color: #ffffff;
 }
 
 @keyframes dropdownFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-10px) translateZ(0);
   }
+
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) translateZ(0);
   }
 }
 
 .dropdown-list {
-  max-height: 200px;
+  max-height: 250px;
   overflow-y: auto;
-  background: white;
+  background: transparent;
+  position: absolute;
+  z-index: 1000;
 }
 
 .dropdown-item {
-  padding: 12px 16px;
+  padding: 14px 16px;
   cursor: pointer;
-  border-bottom: 1px solid #f8f9fa;
-  background: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
   transition: all 0.2s ease;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
+  position: relative;
+  z-index: 10001;
+  color: #ffffff;
 }
 
 .dropdown-item:hover {
-  background: #f8f9fa;
+  background: rgba(255, 255, 255, 0.1) !important;
 }
 
 .dropdown-item.selected {
-  background: #667eea;
+  background: rgba(255, 255, 255, 0.2) !important;
   color: white;
 }
 
@@ -577,39 +226,539 @@
 
 .dropdown-item-label {
   flex: 1;
+  color: #ffffff;
 }
 
 .dropdown-check {
   font-weight: bold;
   margin-left: 8px;
+  color: #51cf66;
 }
 
-/* Filter Group Styles */
-.filter-group {
+/* ===== SIGNATURE DROPDOWN Z-INDEX FIXES ===== */
+
+.signature-dropdown-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 100;
+}
+
+.signature-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgba(40, 40, 40, 0.95) !important;
+  backdrop-filter: blur(20px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  z-index: 9998 !important;
+  margin-top: 8px;
+  animation: signatureDropdownFadeIn 0.2s ease-out;
+  transform: translateZ(0);
+  color: #ffffff;
+}
+
+@keyframes signatureDropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) translateZ(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+  }
+}
+
+.signature-dropdown-content {
+  padding: 0;
+  background: transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  z-index: 9999;
+}
+
+.signature-dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 10000;
+}
+
+.signature-dropdown-header h4 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.signature-dropdown-header .close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 0;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 10001;
+}
+
+.signature-dropdown-header .close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ff6b6b;
+}
+
+.signature-dropdown .signature-canvas-container {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 9999;
+}
+
+.signature-dropdown .signature-canvas {
+  width: 100%;
+  height: 200px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: crosshair;
+  touch-action: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 9999;
+}
+
+.signature-dropdown .signature-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  gap: 12px;
+  position: relative;
+  z-index: 9999;
+}
+
+.signature-dropdown .signature-action-buttons {
+  display: flex;
   gap: 10px;
+  position: relative;
+  z-index: 9999;
 }
 
-.filter-group label {
+.signature-dropdown .signature-instructions {
+  padding: 12px 20px;
+  background: rgba(231, 243, 255, 0.1);
+  border-top: 1px solid rgba(179, 217, 255, 0.3);
+  position: relative;
+  z-index: 9999;
+}
+
+.signature-dropdown .signature-instructions p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Form Elements */
+.form-group label {
+  margin-bottom: 10px;
   font-weight: 600;
-  color: #495057;
-  font-size: 0.9rem;
-  white-space: nowrap;
+  color: #ffffff;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  z-index: 10;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-/* Mobile Responsiveness for Dropdown */
+.form-group label::after {
+  content: attr(data-required);
+  color: #ff6b6b;
+  font-size: 0.8rem;
+  margin-left: 2px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 14px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  background: rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 5;
+  color: #ffffff !important;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.form-group select::placeholder {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1), inset 0 1px 3px rgba(0, 0, 0, 0.05);
+  transform: translateY(-1px);
+  z-index: 6;
+}
+
+/* Enhanced validation styles */
+.form-group input.error {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+  background: rgba(255, 107, 107, 0.05) !important;
+  z-index: 6;
+}
+
+.form-group input.success {
+  border-color: #51cf66;
+  box-shadow: 0 0 0 3px rgba(81, 207, 102, 0.1);
+  background: rgba(81, 207, 102, 0.05) !important;
+  z-index: 6;
+}
+
+.error-message {
+  color: #ff6b6b;
+  font-size: 0.85rem;
+  margin-top: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  z-index: 5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.success-message {
+  color: #51cf66;
+  font-size: 0.85rem;
+  margin-top: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  z-index: 5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Services Grid */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.service-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.service-card:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.service-card.selected {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Employees Grid */
+.employees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 15px;
+  position: relative;
+  z-index: 2;
+}
+
+.employee-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.employee-card:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.employee-card.selected {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Enhanced Employee Profile Pictures */
+.employee-profile-pic {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 3px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.3s ease !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(204, 204, 204, 0.2) 100%) !important;
+  padding: 2px !important;
+  position: relative;
+  z-index: 2 !important;
+}
+
+/* Price Summary */
+.price-summary {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(15px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 25px;
+  margin-top: 25px;
+  position: relative;
+  overflow: hidden;
+  z-index: 5;
+  color: #ffffff;
+}
+
+/* Generate Invoice Button */
+.generate-invoice-btn {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, rgba(119, 99, 210, 0.922) 0%, rgba(204, 204, 204, 0.2) 100%) !important;
+  backdrop-filter: blur(10px);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 25px;
+  position: relative;
+  overflow: hidden;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  z-index: 10;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.generate-invoice-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(204, 204, 204, 0.3) 100%) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
+}
+
+.generate-invoice-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Mobile responsiveness */
 @media (max-width: 768px) {
-  .custom-dropdown {
-    width: 150px;
+  .billing-form {
+    padding: 15px;
   }
-  
-  .dropdown-header {
-    padding: 8px 12px;
-    min-height: 38px;
+
+  .dropdown-portal-container {
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%) translateZ(0) !important;
+    width: 90% !important;
+    max-width: 400px !important;
+    z-index: 9999 !important;
   }
-  
-  .dropdown-item {
-    padding: 10px 12px;
+
+  .signature-dropdown {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateZ(0);
+    width: 90%;
+    max-width: 400px;
+    margin-top: 0;
+    z-index: 9998 !important;
+  }
+
+  .form-section {
+    padding: 20px;
+    margin-bottom: 25px;
+    z-index: 1;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employees-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Additional transparent styles */
+.info-message {
+  color: rgba(255, 255, 255, 0) !important;
+  text-align: center;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.service-header,
+.employee-info {
+  color: #ffffff !important;
+}
+
+.service-name,
+.service-price,
+.employee-name,
+.employee-code {
+  color: #f6f0f0fc !important;
+}
+
+.service-description {
+  color: rgb(245, 13, 13) !important;
+}
+
+.summary-row {
+  color: #ffffff !important;
+}
+
+.summary-row.total {
+  color: #ffffff00 !important;
+  font-weight: bold;
+}
+
+/* Ensure all text has proper contrast */
+.billing-form * {
+  color: #ffffff !important;
+}
+
+.billing-form small {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ===== LARGER CHECKBOXES ===== */
+
+/* Service Card Checkboxes */
+.service-card .service-header input[type="checkbox"] {
+  width: 22px !important;
+  height: 22px !important;
+  margin-right: 12px !important;
+  cursor: pointer;
+  transform: scale(1.2);
+  accent-color: #667eea;
+}
+
+.service-card .service-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Employee Card Checkboxes */
+.employee-card .employee-checkbox input[type="checkbox"] {
+  width: 15px !important;
+  height: 15px !important;
+  cursor: pointer;
+  transform: scale(1.2);
+  accent-color: #667eea;
+}
+
+.employee-card .employee-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hover effects for better UX */
+.service-card .service-header input[type="checkbox"]:hover,
+.employee-card .employee-checkbox input[type="checkbox"]:hover {
+  transform: scale(1.3);
+  transition: transform 0.2s ease;
+}
+
+/* Checked state styling */
+.service-card .service-header input[type="checkbox"]:checked,
+.employee-card .employee-checkbox input[type="checkbox"]:checked {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+}
+
+/* Focus state for accessibility */
+.service-card .service-header input[type="checkbox"]:focus,
+.employee-card .employee-checkbox input[type="checkbox"]:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .service-card .service-header input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+    transform: scale(1.1);
+  }
+
+  .employee-card .employee-checkbox input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    transform: scale(1.1);
   }
 }

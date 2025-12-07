@@ -1,4 +1,4 @@
-// VehicleTypes.js
+// vehicleTypes.js
 export const VEHICLE_TYPES = {
   motorcycle: {
     id: 'motorcycle',
@@ -75,10 +75,15 @@ export const VEHICLE_TYPES_STORAGE_KEY = "maanWaterVehicleTypes";
 // Function to get all vehicle types (merged with saved updates)
 export const getAllVehicleTypes = () => {
   try {
+    console.log('getAllVehicleTypes called');
+    
+    // Get saved vehicle types from localStorage
     const savedVehicleTypes = JSON.parse(localStorage.getItem(VEHICLE_TYPES_STORAGE_KEY)) || {};
+    console.log('Saved vehicle types from localStorage:', savedVehicleTypes);
     
     // Start with default vehicle types
     const allVehicleTypes = { ...VEHICLE_TYPES };
+    console.log('Default vehicle types:', Object.values(allVehicleTypes));
     
     // Apply saved updates to default types
     Object.keys(savedVehicleTypes).forEach(vehicleId => {
@@ -88,17 +93,24 @@ export const getAllVehicleTypes = () => {
           ...allVehicleTypes[vehicleId],
           ...savedVehicleTypes[vehicleId]
         };
+        console.log(`Updated default vehicle type ${vehicleId}:`, allVehicleTypes[vehicleId]);
       } else {
         // This is a custom vehicle type - add it
         allVehicleTypes[vehicleId] = savedVehicleTypes[vehicleId];
+        console.log(`Added custom vehicle type ${vehicleId}:`, allVehicleTypes[vehicleId]);
       }
     });
     
     // Convert to array and return
-    return Object.values(allVehicleTypes);
+    const result = Object.values(allVehicleTypes);
+    console.log('Final vehicle types array:', result);
+    return result;
   } catch (error) {
     console.error('Error loading vehicle types:', error);
-    return Object.values(VEHICLE_TYPES);
+    // Return default vehicle types as array
+    const defaultTypes = Object.values(VEHICLE_TYPES);
+    console.log('Returning default vehicle types due to error:', defaultTypes);
+    return defaultTypes;
   }
 };
 

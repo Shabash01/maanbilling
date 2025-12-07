@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { format } from 'date-fns';
 import { getVehicleTypeById, getSubtypesByVehicleType } from '../config/vehicleTypes';
 import './InvoiceDisplay.css';
@@ -10,9 +10,8 @@ function InvoiceDisplay({ invoice, onNewInvoice }) {
   const [email, setEmail] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const modalRef = useRef(null);
   
-  // REMOVED: hasCompanyName check and hold invoice functionality
-
   // Get the subtype name if available
   const getSubtypeName = () => {
     if (!invoice.vehicle.subtype) return null;
@@ -73,6 +72,8 @@ ${invoice.tips > 0 ? `Tips: ₹${invoice.tips.toFixed(2)}\n` : ''}${invoice.addi
 
 ${invoice.notes ? `\nNOTES:\n${invoice.notes}` : ''}
 
+${invoice.signature ? `\nCUSTOMER SIGNATURE: [Attached as Image]` : ''}
+
 Thank you for your business!
     `.trim();
 
@@ -84,8 +85,6 @@ Thank you for your business!
     a.click();
     URL.revokeObjectURL(url);
   };
-
-  // REMOVED: handleHoldInvoice function
 
   // FIXED: Simple WhatsApp message generator without complex formatting
   const generateWhatsAppMessage = () => {
@@ -113,6 +112,9 @@ Thank you for your business!
     if (invoice.additionalCharge > 0) additionalLines.push(`Additional Charge: ₹${invoice.additionalCharge.toFixed(2)}`);
     if (invoice.discount > 0) additionalLines.push(`Discount: -₹${invoice.discount.toFixed(2)}`);
 
+    // Add signature note if available
+    const signatureNote = invoice.signature ? '\n✅ Customer Signature: Attached' : '';
+
     // Create the complete message
     const message = `MAAN WATER SERVICE STATION
 INVOICE RECEIPT
@@ -133,7 +135,8 @@ AMOUNT SUMMARY:
 Subtotal: ₹${invoice.subtotal.toFixed(2)}
 ${additionalLines.length > 0 ? `${additionalLines.join('\n')}\n` : ''}TOTAL AMOUNT: ₹${invoice.total.toFixed(2)}
 
-${employeeInfo ? `${employeeInfo}\n\n` : ''}${invoice.notes ? `NOTES:\n${invoice.notes}\n\n` : ''}
+${employeeInfo ? `${employeeInfo}\n\n` : ''}${invoice.notes ? `NOTES:\n${invoice.notes}\n` : ''}${signatureNote}
+
 Thank you for your valuable business!
 We look forward to serving you again.
 
@@ -199,11 +202,6 @@ Professional Vehicle Cleaning Services`;
     // Use wa.me instead of web.whatsapp.com for better compatibility
     const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
     
-    // Test the URL to see if it's properly encoded
-    console.log('WhatsApp URL:', whatsappUrl);
-    console.log('Original message:', message);
-    console.log('Encoded message:', encodedMessage);
-    
     // Show preview before sending
     const userConfirmed = window.confirm(
       `Send invoice to: ${number}\n\n` +
@@ -251,6 +249,48 @@ Professional Vehicle Cleaning Services`;
     setIsSending(false);
   };
 
+  // Draggable modal functionality
+  const [isDragging, setIsDragging] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+
+  const handleMouseDown = (e) => {
+    if (e.target.classList.contains('modal-header') || e.target.closest('.modal-header')) {
+      setIsDragging(true);
+      const rect = modalRef.current.getBoundingClientRect();
+      setDragOffset({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      });
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+    
+    setPosition({
+      x: e.clientX - dragOffset.x,
+      y: e.clientY - dragOffset.y
+    });
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Add event listeners for dragging
+  React.useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, dragOffset]);
+
   return (
     <div className="invoice-display">
       <div className="invoice-actions">
@@ -263,17 +303,24 @@ Professional Vehicle Cleaning Services`;
         <button onClick={handleSendInvoice} className="action-btn send-btn">
           📤 Send Invoice
         </button>
-        {/* REMOVED: Hold Invoice Button */}
         <button onClick={onNewInvoice} className="action-btn new-btn">
           ➕ New Invoice
         </button>
       </div>
 
-      {/* Send Invoice Modal */}
+      {/* Send Invoice Modal - Now draggable and properly positioned */}
       {showSendModal && (
         <div className="modal-overlay">
-          <div className="send-invoice-modal">
-            <div className="modal-header">
+          <div 
+            ref={modalRef}
+            className="send-invoice-modal"
+            style={{
+              transform: `translate(${position.x}px, ${position.y}px)`,
+              cursor: isDragging ? 'grabbing' : 'default'
+            }}
+            onMouseDown={handleMouseDown}
+          >
+            <div className="modal-header" style={{ cursor: 'grab' }}>
               <h3>Send Invoice</h3>
               <button 
                 onClick={closeModal}
@@ -339,6 +386,7 @@ Professional Vehicle Cleaning Services`;
                       <p>✅ Professional formatting</p>
                       <p>✅ Thank you message</p>
                       <p>✅ Customer can save in chat</p>
+                      {invoice.signature && <p>✅ Customer signature included</p>}
                     </div>
                     
                     <button 
@@ -495,6 +543,23 @@ Professional Vehicle Cleaning Services`;
             <span>₹{invoice.total.toFixed(2)}</span>
           </div>
         </div>
+
+        {/* Signature Section */}
+        {invoice.signature && (
+          <div className="signature-section">
+            <h3>Customer Signature</h3>
+            <div className="signature-container">
+              <img 
+                src={invoice.signature} 
+                alt="Customer Signature" 
+                className="signature-image"
+              />
+              <div className="signature-timestamp">
+                <p><strong>Signed:</strong> {format(new Date(invoice.date), 'MMMM dd, yyyy HH:mm')}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {invoice.notes && (
           <div className="invoice-notes">

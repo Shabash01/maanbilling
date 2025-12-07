@@ -1,506 +1,707 @@
-.company-details-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    box-sizing: border-box; /* NEW: Prevent overflow */
-  }
-  
-  .company-details-container h2 {
-    color: #333;
-    margin-bottom: 30px;
-    text-align: center;
-    font-size: 2rem;
-  }
-  
-  .company-management-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    align-items: start;
-    max-width: 100%; /* NEW: Prevent horizontal overflow */
-  }
-  
-  .company-form-section {
-    background: #f8f9fa;
-    padding: 25px;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
-    max-width: 100%; /* NEW: Prevent overflow */
-    box-sizing: border-box; /* NEW: Include padding in width */
-  }
-  
-  .company-form-section h3 {
-    color: #667eea;
-    margin-bottom: 20px;
-    font-size: 1.3rem;
-  }
-  
-  .company-form {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .form-group {
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .form-group label {
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #495057;
-    font-size: 0.9rem;
-  }
-  
-  .form-group input,
-  .form-group select {
-    padding: 12px;
-    border: 1px solid #dee2e6; /* CHANGED: Removed dark border */
-    border-radius: 6px;
-    font-size: 1rem;
-    transition: border-color 0.3s;
-    font-family: inherit;
-    width: 100%; /* NEW: Ensure proper width */
-    box-sizing: border-box; /* NEW: Include padding in width */
-    background: white; /* NEW: Consistent background */
-  }
-  
-  .form-group input:focus,
-  .form-group select:focus {
-    outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1); /* NEW: Subtle focus effect */
-  }
-  
-  /* NEW: Phone number error styling */
-  .phone-error {
-    color: #dc3545;
-    font-size: 0.8rem;
-    margin-top: 5px;
-    display: block;
-  }
-  
-  .contact-persons-section {
-    border: 1px solid #e9ecef;
-    border-radius: 6px;
-    padding: 20px;
-    background: white;
-    max-width: 100%; /* NEW: Prevent overflow */
-  }
-  
-  .contact-persons-section h4 {
-    color: #495057;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-  }
-  
-  .contact-person-card {
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
+/* CompanyDetails.css - Fixed with Proper Card Styling */
+.company-details {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: transparent;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header Styles */
+.company-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 25px;
+  background: rgba(40, 40, 40, 0.9);
+  backdrop-filter: blur(15px);
+  color: white;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.company-header h3 {
+  margin: 0 0 10px 0;
+  font-size: 2rem;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.company-header p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Action Buttons */
+.company-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.add-company-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.add-company-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.companies-count {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Form Container */
+.company-form-container {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.company-form {
+  padding: 30px;
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-header h4 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.cancel-form-btn {
+  background: rgba(220, 53, 69, 0.8);
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  min-width: 100px;
+}
+
+.cancel-form-btn:hover {
+  background: rgba(200, 35, 51, 0.9);
+  transform: translateY(-2px);
+}
+
+/* Form Sections */
+.form-section {
+  margin-bottom: 30px;
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-section h5 {
+  color: #ffffff;
+  margin-bottom: 20px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-left: 4px solid rgba(102, 126, 234, 0.8);
+  padding-left: 12px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.add-contact-btn {
+  background: rgba(40, 167, 69, 0.8);
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.add-contact-btn:hover {
+  background: rgba(33, 136, 56, 0.9);
+  transform: translateY(-2px);
+}
+
+/* Form Elements */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 12px 15px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  color: #ffffff;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: rgba(102, 126, 234, 0.8);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: inherit;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Logo Upload */
+.logo-upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.logo-preview {
+  text-align: center;
+}
+
+.logo-preview img {
+  max-width: 150px;
+  max-height: 150px;
+  border-radius: 8px;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  padding: 5px;
+}
+
+.logo-upload-input {
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.logo-upload-input:hover {
+  border-color: rgba(102, 126, 234, 0.8);
+  background: rgba(102, 126, 234, 0.1);
+}
+
+/* Contact Person Cards */
+.contact-person-card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 15px;
+}
+
+.contact-person-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.contact-person-header h6 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.remove-contact-btn {
+  background: rgba(220, 53, 69, 0.7);
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.remove-contact-btn:hover {
+  background: rgba(200, 35, 51, 0.9);
+}
+
+.no-contacts-message {
+  text-align: center;
+  padding: 30px;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+}
+
+/* Form Actions */
+.form-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.save-company-btn {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.save-company-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+.cancel-company-btn {
+  background: rgba(108, 117, 125, 0.8);
+  color: white;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.cancel-company-btn:hover {
+  background: rgba(84, 91, 98, 0.9);
+  transform: translateY(-2px);
+}
+
+/* Companies List & Cards */
+.companies-list {
+  margin-top: 20px;
+}
+
+.companies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 25px;
+  margin-top: 20px;
+}
+
+.company-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(15px);
+  border-radius: 15px;
+  padding: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.company-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  border-color: rgba(102, 126, 234, 0.4);
+}
+
+.company-card-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.company-logo img {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.company-title {
+  flex: 1;
+}
+
+.company-title h4 {
+  margin: 0 0 8px 0;
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.gstin-badge {
+  background: rgba(102, 126, 234, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: monospace;
+  letter-spacing: 0.5px;
+  display: inline-block;
+}
+
+.company-details {
+  margin-bottom: 20px;
+}
+
+.detail-item {
+  display: flex;
+  margin-bottom: 12px;
+  align-items: flex-start;
+}
+
+.detail-item label {
+  min-width: 80px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin-right: 10px;
+}
+
+.detail-item span {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.9);
+  word-break: break-word;
+}
+
+.detail-item a {
+  color: rgba(102, 126, 234, 0.9);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.detail-item a:hover {
+  color: rgba(102, 126, 234, 1);
+  text-decoration: underline;
+}
+
+/* Contact Persons in Cards */
+.contact-persons-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.contact-persons-section h5 {
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 12px;
+  font-size: 1rem;
+}
+
+.contact-person-item {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border-left: 3px solid rgba(102, 126, 234, 0.6);
+}
+
+.contact-person-item strong {
+  display: block;
+  color: #ffffff;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.contact-person-item span {
+  display: block;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+/* Card Actions */
+.company-card-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.edit-btn {
+  background: rgba(255, 193, 7, 0.8);
+  color: #000;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.edit-btn:hover {
+  background: rgba(255, 193, 7, 0.9);
+  transform: translateY(-2px);
+}
+
+.delete-btn {
+  background: rgba(220, 53, 69, 0.8);
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.delete-btn:hover {
+  background: rgba(200, 35, 51, 0.9);
+  transform: translateY(-2px);
+}
+
+/* Empty State */
+.no-companies-message {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-state {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 40px;
+  border-radius: 15px;
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+}
+
+.empty-state h4 {
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 15px;
+  font-size: 1.5rem;
+}
+
+.empty-state p {
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 25px;
+  font-size: 1.1rem;
+}
+
+.add-first-company-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 15px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.add-first-company-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+/* Usage Info */
+.company-usage-info {
+  background: rgba(102, 126, 234, 0.15);
+  padding: 25px;
+  border-radius: 12px;
+  border-left: 4px solid rgba(102, 126, 234, 0.8);
+  margin-top: 30px;
+  backdrop-filter: blur(10px);
+}
+
+.company-usage-info h4 {
+  margin-top: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+}
+
+.company-usage-info ul {
+  margin: 0;
+  padding-left: 20px;
+  columns: 2;
+  gap: 20px;
+}
+
+.company-usage-info li {
+  margin-bottom: 10px;
+  color: rgba(255, 255, 255, 0.8);
+  break-inside: avoid;
+  font-size: 14px;
+}
+
+.company-usage-info strong {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Validation Styles */
+.error {
+  border-color: rgba(220, 53, 69, 0.8) !important;
+  background-color: rgba(220, 53, 69, 0.1) !important;
+}
+
+.error-message {
+  color: rgba(220, 53, 69, 0.9);
+  font-size: 12px;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.error-message::before {
+  content: "⚠️";
+}
+
+.success-message {
+  color: rgba(40, 167, 69, 0.9);
+  font-size: 12px;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.success-message::before {
+  content: "✅";
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .company-details {
     padding: 15px;
-    margin-bottom: 15px;
-    background: #f8f9fa;
-    max-width: 100%; /* NEW: Prevent overflow */
   }
-  
-  .contact-person-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-  }
-  
-  .contact-person-header h5 {
-    color: #495057;
-    margin: 0;
-    font-size: 1rem;
-  }
-  
-  .remove-contact-btn {
-    background: #dc3545;
-    color: white;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.8rem;
-    border: 1px solid #dc3545; /* NEW: Consistent border */
-  }
-  
-  .remove-contact-btn:hover {
-    background: #c82333;
-    border-color: #c82333;
-  }
-  
-  .contact-person-fields {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    max-width: 100%; /* NEW: Prevent overflow */
-  }
-  
-  .add-contact-btn {
-    background: #28a745;
-    color: white;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    margin-top: 10px;
-    border: 1px solid #28a745; /* NEW: Consistent border */
-    width: 100%; /* NEW: Full width */
-    box-sizing: border-box; /* NEW: Include padding */
-  }
-  
-  .add-contact-btn:hover {
-    background: #218838;
-    border-color: #218838;
-  }
-  
-  .form-actions {
-    display: flex;
-    gap: 15px;
-    margin-top: 20px;
-  }
-  
-  .submit-btn {
-    background: #667eea;
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 1rem;
-    flex: 1;
-    border: 1px solid #667eea; /* NEW: Consistent border */
-  }
-  
-  .submit-btn:hover {
-    background: #5a6fd8;
-    border-color: #5a6fd8;
-  }
-  
-  .cancel-btn {
-    background: #6c757d;
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 1rem;
-    flex: 1;
-    border: 1px solid #6c757d; /* NEW: Consistent border */
-  }
-  
-  .cancel-btn:hover {
-    background: #5a6268;
-    border-color: #5a6268;
-  }
-  
-  .company-list-section {
-    background: #f8f9fa;
-    padding: 25px;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
-    max-width: 100%; /* NEW: Prevent overflow */
-    box-sizing: border-box; /* NEW: Include padding */
-  }
-  
-  .company-list-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap; /* NEW: Allow wrapping on small screens */
-    gap: 15px; /* NEW: Space between elements */
-  }
-  
-  .company-list-header h3 {
-    color: #667eea;
-    margin: 0;
-    font-size: 1.3rem;
-  }
-  
-  /* NEW: Search container styles */
-  .search-container {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-width: 250px; /* NEW: Ensure minimum width */
-    flex: 1; /* NEW: Allow growing */
-    max-width: 300px; /* NEW: Limit maximum width */
-  }
-  
-  .search-input {
-    padding: 10px 35px 10px 12px;
-    border: 1px solid #dee2e6;
-    border-radius: 6px;
-    font-size: 0.9rem;
-    width: 100%;
-    box-sizing: border-box;
-    background: white;
-  }
-  
-  .search-input:focus {
-    outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
-  }
-  
-  .clear-search-btn {
-    position: absolute;
-    right: 8px;
-    background: none;
-    border: none;
-    color: #6c757d;
-    cursor: pointer;
-    padding: 4px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    font-size: 0.8rem;
-  }
-  
-  .clear-search-btn:hover {
-    background: #e9ecef;
-    color: #495057;
-  }
-  
-  .no-companies-message {
-    text-align: center;
-    color: #6c757d;
-    padding: 40px;
-    background: white;
-    border-radius: 6px;
-    border: 2px dashed #dee2e6;
-  }
-  
+
   .companies-grid {
-    display: grid;
     grid-template-columns: 1fr;
-    gap: 15px;
-    max-height: 600px;
-    overflow-y: auto;
-    max-width: 100%; /* NEW: Prevent overflow */
   }
-  
-  .company-card {
-    background: white;
-    border: 1px solid #e9ecef;
-    border-radius: 8px;
-    padding: 20px;
-    transition: all 0.3s;
-    max-width: 100%; /* NEW: Prevent overflow */
+
+  .form-row {
+    grid-template-columns: 1fr;
   }
-  
-  .company-card:hover {
-    border-color: #667eea;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+
+  .form-actions {
+    flex-direction: column;
   }
-  
-  .company-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 15px;
-    flex-wrap: wrap; /* NEW: Allow wrapping */
-    gap: 10px; /* NEW: Space between elements */
-  }
-  
-  .company-card-header h4 {
-    color: #333;
-    margin: 0;
-    font-size: 1.2rem;
-    word-break: break-word; /* NEW: Handle long company names */
-  }
-  
+
   .company-actions {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0; /* NEW: Prevent button shrinking */
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
   }
-  
-  .edit-btn {
-    background: #ffc107;
-    color: #212529;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.8rem;
-    border: 1px solid #ffc107; /* NEW: Consistent border */
+
+  .company-usage-info ul {
+    columns: 1;
   }
-  
-  .edit-btn:hover {
-    background: #e0a800;
-    border-color: #e0a800;
+
+  .company-card-header {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
   }
-  
-  .delete-btn {
-    background: #dc3545;
-    color: white;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.8rem;
-    border: 1px solid #dc3545; /* NEW: Consistent border */
+
+  .company-card-actions {
+    justify-content: center;
   }
-  
-  .delete-btn:hover {
-    background: #c82333;
-    border-color: #c82333;
+
+  .form-header {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
   }
-  
-  .contact-persons-list {
-    margin-top: 15px;
+
+  .section-header {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
   }
-  
-  .contact-persons-list h5 {
-    color: #495057;
-    margin-bottom: 10px;
-    font-size: 1rem;
+}
+
+@media (max-width: 480px) {
+  .company-form {
+    padding: 20px;
   }
-  
-  .contact-person-item {
-    background: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    padding: 10px;
-    margin-bottom: 10px;
-    word-break: break-word; /* NEW: Handle long content */
+
+  .form-section {
+    padding: 15px;
   }
-  
-  .contact-person-item:last-child {
-    margin-bottom: 0;
+
+  .company-card {
+    padding: 20px;
   }
-  
-  .contact-person-item div {
-    color: #6c757d;
-    font-size: 0.9rem;
-    margin-top: 4px;
+
+  .detail-item {
+    flex-direction: column;
+    align-items: flex-start;
   }
-  
-  .company-footer {
-    margin-top: 15px;
-    padding-top: 10px;
-    border-top: 1px solid #dee2e6;
-    text-align: right;
+
+  .detail-item label {
+    margin-bottom: 5px;
+    min-width: auto;
   }
-  
-  .company-footer small {
-    color: #6c757d;
-    font-size: 0.8rem;
-  }
-  
-  /* NEW: Position select specific styling */
-  .position-select {
-    appearance: none; /* Remove default arrow */
-    background-image: url("data:image/svg+xml;charset=US-ASCII,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'><path fill='%23333' d='M2 0L0 2h4zm0 5L0 3h4z'/></svg>");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    background-size: 12px;
-    padding-right: 35px;
-  }
-  
-  /* Responsive Design */
-  @media (max-width: 768px) {
-    .company-management-layout {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    
-    .company-list-header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    
-    .search-container {
-      max-width: 100%;
-    }
-    
-    .contact-person-fields {
-      grid-template-columns: 1fr;
-    }
-    
-    .company-card-header {
-      flex-direction: column;
-      gap: 10px;
-    }
-    
-    .company-actions {
-      align-self: stretch;
-      justify-content: space-between;
-    }
-    
-    .edit-btn,
-    .delete-btn {
-      flex: 1;
-      text-align: center;
-    }
-    
-    .form-actions {
-      flex-direction: column;
-    }
-    
-    .company-details-container {
-      padding: 15px;
-    }
-    
-    .company-form-section,
-    .company-list-section {
-      padding: 20px;
-    }
-  }
-  
-  /* Extra small devices */
-  @media (max-width: 480px) {
-    .company-details-container {
-      padding: 10px;
-    }
-    
-    .company-form-section,
-    .company-list-section {
-      padding: 15px;
-    }
-    
-    .contact-person-fields {
-      grid-template-columns: 1fr;
-    }
-  }
-  
-  /* Custom scrollbar */
-  .companies-grid::-webkit-scrollbar {
-    width: 8px;
-  }
-  
-  .companies-grid::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 4px;
-  }
-  
-  .companies-grid::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 4px;
-  }
-  
-  .companies-grid::-webkit-scrollbar-thumb:hover {
-    background: #a8a8a8;
-  }
-  
-  /* NEW: Ensure no horizontal overflow on body */
-  body {
-    overflow-x: hidden;
-  }
-  
-  /* NEW: Global input and select consistency */
-  input, select, button {
-    max-width: 100%;
-    box-sizing: border-box;
-  }
+}

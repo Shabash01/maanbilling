@@ -1,575 +1,578 @@
 .employee-management {
-    max-width: 1200px;
-    margin: 0 auto;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.employee-nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.employee-nav button {
+  padding: 15px 30px;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #495057;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.employee-nav button:hover {
+  color: #667eea;
+  background: #f8f9fa;
+}
+
+.employee-nav button.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+  background: white;
+}
+
+.today-pay-page h2,
+.earning-history-page h2 {
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 2rem;
+}
+
+.page-date {
+  color: #6c757d;
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+}
+
+.employees-salary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.employee-salary-card {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.employee-salary-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+  transform: translateY(-2px);
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e9ecef;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Enhanced Profile Picture Styles */
+.employee-profile-pic {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #667eea;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}
+
+.employee-profile-pic-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #667eea;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+}
+
+/* Enhanced Avatar Placeholder Styles */
+.employee-avatar-placeholder {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border: 3px solid;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.employee-avatar-placeholder-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  border: 3px solid;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  color: white;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Color Variations for Placeholders */
+.employee-avatar-placeholder.color-1,
+.employee-avatar-placeholder-large.color-1 {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: rgba(102, 126, 234, 0.8);
+}
+
+.employee-avatar-placeholder.color-2,
+.employee-avatar-placeholder-large.color-2 {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  border-color: rgba(245, 87, 108, 0.8);
+}
+
+.employee-avatar-placeholder.color-3,
+.employee-avatar-placeholder-large.color-3 {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  border-color: rgba(79, 172, 254, 0.8);
+}
+
+.employee-avatar-placeholder.color-4,
+.employee-avatar-placeholder-large.color-4 {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  border-color: rgba(67, 233, 123, 0.8);
+}
+
+.employee-avatar-placeholder.color-5,
+.employee-avatar-placeholder-large.color-5 {
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+  border-color: rgba(255, 154, 158, 0.8);
+}
+
+.employee-avatar-placeholder.color-6,
+.employee-avatar-placeholder-large.color-6 {
+  background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+  border-color: rgba(161, 196, 253, 0.8);
+}
+
+/* Hover Effects for Placeholders */
+.employee-avatar-placeholder:hover,
+.employee-avatar-placeholder-large:hover {
+  transform: scale(1.05) rotate(3deg);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.employee-salary-card:hover .employee-avatar-placeholder,
+.employee-salary-card:hover .employee-avatar-placeholder-large {
+  transform: scale(1.08) rotate(5deg);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+/* Glow Effect */
+.employee-avatar-placeholder::before,
+.employee-avatar-placeholder-large::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: inherit;
+  border-radius: 50%;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.employee-avatar-placeholder:hover::before,
+.employee-avatar-placeholder-large:hover::before {
+  opacity: 0.6;
+  filter: blur(8px);
+}
+
+/* Pattern Overlay */
+.employee-avatar-placeholder::after,
+.employee-avatar-placeholder-large::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+
+/* Shimmer Animation */
+@keyframes placeholderShimmer {
+  0% {
+    background-position: -200px 0;
   }
-  
-  .employee-nav {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 30px;
-    border-bottom: 2px solid #e9ecef;
+
+  100% {
+    background-position: 200px 0;
   }
-  
-  .employee-nav button {
-    padding: 15px 30px;
-    border: none;
-    background: transparent;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s;
-    color: #495057;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
+}
+
+.employee-avatar-placeholder.loading,
+.employee-avatar-placeholder-large.loading {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: placeholderShimmer 1.5s infinite;
+  color: transparent;
+}
+
+/* Pulse Animation */
+@keyframes placeholderPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
-  
-  .employee-nav button:hover {
-    color: #667eea;
-    background: #f8f9fa;
-  }
-  
-  .employee-nav button.active {
-    color: #667eea;
-    border-bottom-color: #667eea;
-    background: white;
-  }
-  
-  .today-pay-page h2,
-  .earning-history-page h2 {
-    color: #333;
-    margin-bottom: 10px;
-    font-size: 2rem;
-  }
-  
-  .page-date {
-    color: #6c757d;
-    font-size: 1.1rem;
-    margin-bottom: 30px;
-  }
-  
-  .employees-salary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-  }
-  
-  .employee-salary-card {
-    background: white;
-    border: 2px solid #dee2e6;
-    border-radius: 12px;
-    padding: 20px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-    box-sizing: border-box;
-    position: relative;
-  }
-  
-  .employee-salary-card:hover {
-    border-color: #667eea;
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
-    transform: translateY(-2px);
-  }
-  
-  .employee-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid #e9ecef;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-  
-  /* Enhanced Profile Picture Styles */
-  .employee-profile-pic {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #667eea;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
-  }
-  
-  .employee-profile-pic-large {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #667eea;
-    flex-shrink: 0;
-    transition: all 0.3s ease;
+
+  50% {
+    transform: scale(1.05);
     box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
   }
-  
-  /* Enhanced Avatar Placeholder Styles */
-  .employee-avatar-placeholder {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    font-weight: 700;
-    border: 3px solid;
-    flex-shrink: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    overflow: hidden;
+
+  100% {
+    transform: scale(1);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    color: white;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   }
-  
-  .employee-avatar-placeholder-large {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    font-weight: 700;
-    border: 3px solid;
-    flex-shrink: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    color: white;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.employee-avatar-placeholder.pulse,
+.employee-avatar-placeholder-large.pulse {
+  animation: placeholderPulse 2s ease-in-out infinite;
+}
+
+.employee-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.employee-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.employee-details h3 {
+  color: #ffffff;
+  font-size: 1.3rem;
+  margin: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.employee-code {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #667eea;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.salary-input-group {
+  margin-bottom: 20px;
+}
+
+.salary-input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #495057;
+}
+
+.salary-input-group input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  transition: border-color 0.3s;
+}
+
+.salary-input-group input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.today-earnings {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+
+.earning-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 1rem;
+}
+
+.earning-row.total {
+  border-top: 2px solid #667eea;
+  margin-top: 10px;
+  padding-top: 15px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #667eea;
+}
+
+.earning-row .amount {
+  font-weight: 600;
+  color: #28a745;
+}
+
+.earning-row.total .amount {
+  color: #667eea;
+}
+
+.earning-history-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.history-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.history-page-header h2 {
+  color: #333;
+  margin: 0;
+  font-size: 2rem;
+}
+
+.employee-filter {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.employee-filter label {
+  font-weight: 600;
+  color: #495057;
+  font-size: 1rem;
+}
+
+.employee-select {
+  padding: 10px 15px;
+  border: 2px solid #dee2e6;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #495057;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 200px;
+}
+
+.employee-select:hover {
+  border-color: #667eea;
+}
+
+.employee-select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.employee-history-card {
+  background: white;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  padding: 25px;
+  transition: all 0.3s;
+}
+
+.employee-history-card:hover {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.employee-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.employee-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.employee-info h3 {
+  color: #667eea;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.total-earnings-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  flex: 1;
+  min-width: 300px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.summary-item.total {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.summary-item .label {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.summary-item.total .label {
+  opacity: 0.9;
+}
+
+.summary-item .value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #28a745;
+}
+
+.summary-item.total .value {
+  color: white;
+}
+
+.history-table {
+  overflow-x: auto;
+}
+
+.history-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table th {
+  background: #667eea;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.history-table td {
+  padding: 12px;
+  border-bottom: 1px solid #dee2e6;
+  color: #495057;
+}
+
+.history-table tr:hover {
+  background: #f8f9fa;
+}
+
+.history-table .total-cell {
+  font-weight: 700;
+  color: #667eea;
+}
+
+.history-table .no-data {
+  text-align: center;
+  color: #6c757d;
+  padding: 30px;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .employees-salary-grid {
+    grid-template-columns: 1fr;
   }
-  
-  /* Color Variations for Placeholders */
-  .employee-avatar-placeholder.color-1,
-  .employee-avatar-placeholder-large.color-1 {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-color: rgba(102, 126, 234, 0.8);
-  }
-  
-  .employee-avatar-placeholder.color-2,
-  .employee-avatar-placeholder-large.color-2 {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    border-color: rgba(245, 87, 108, 0.8);
-  }
-  
-  .employee-avatar-placeholder.color-3,
-  .employee-avatar-placeholder-large.color-3 {
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    border-color: rgba(79, 172, 254, 0.8);
-  }
-  
-  .employee-avatar-placeholder.color-4,
-  .employee-avatar-placeholder-large.color-4 {
-    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-    border-color: rgba(67, 233, 123, 0.8);
-  }
-  
-  .employee-avatar-placeholder.color-5,
-  .employee-avatar-placeholder-large.color-5 {
-    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-    border-color: rgba(255, 154, 158, 0.8);
-  }
-  
-  .employee-avatar-placeholder.color-6,
-  .employee-avatar-placeholder-large.color-6 {
-    background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
-    border-color: rgba(161, 196, 253, 0.8);
-  }
-  
-  /* Hover Effects for Placeholders */
-  .employee-avatar-placeholder:hover,
-  .employee-avatar-placeholder-large:hover {
-    transform: scale(1.05) rotate(3deg);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
-  }
-  
-  .employee-salary-card:hover .employee-avatar-placeholder,
-  .employee-salary-card:hover .employee-avatar-placeholder-large {
-    transform: scale(1.08) rotate(5deg);
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
-  }
-  
-  /* Glow Effect */
-  .employee-avatar-placeholder::before,
-  .employee-avatar-placeholder-large::before {
-    content: '';
-    position: absolute;
-    top: -2px;
-    left: -2px;
-    right: -2px;
-    bottom: -2px;
-    background: inherit;
-    border-radius: 50%;
-    z-index: -1;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  
-  .employee-avatar-placeholder:hover::before,
-  .employee-avatar-placeholder-large:hover::before {
-    opacity: 0.6;
-    filter: blur(8px);
-  }
-  
-  /* Pattern Overlay */
-  .employee-avatar-placeholder::after,
-  .employee-avatar-placeholder-large::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: 
-      radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 50%),
-      radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
-    border-radius: 50%;
-    opacity: 0.6;
-  }
-  
-  /* Shimmer Animation */
-  @keyframes placeholderShimmer {
-    0% {
-      background-position: -200px 0;
-    }
-    100% {
-      background-position: 200px 0;
-    }
-  }
-  
-  .employee-avatar-placeholder.loading,
-  .employee-avatar-placeholder-large.loading {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200px 100%;
-    animation: placeholderShimmer 1.5s infinite;
-    color: transparent;
-  }
-  
-  /* Pulse Animation */
-  @keyframes placeholderPulse {
-    0% {
-      transform: scale(1);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-    50% {
-      transform: scale(1.05);
-      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
-    }
-    100% {
-      transform: scale(1);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-  }
-  
-  .employee-avatar-placeholder.pulse,
-  .employee-avatar-placeholder-large.pulse {
-    animation: placeholderPulse 2s ease-in-out infinite;
-  }
-  
-  .employee-info {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    flex: 1;
-    min-width: 0;
-    flex-wrap: wrap;
-  }
-  
-  .employee-details {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
-    flex: 1;
-  }
-  
-  .employee-details h3 {
-    color: #667eea;
-    font-size: 1.3rem;
-    margin: 0;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-  }
-  
-  .employee-code {
-    background: #e7f3ff;
-    color: #667eea;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  
-  .salary-input-group {
-    margin-bottom: 20px;
-  }
-  
-  .salary-input-group label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #495057;
-  }
-  
-  .salary-input-group input {
-    width: 100%;
-    padding: 12px;
-    border: 2px solid #dee2e6;
-    border-radius: 6px;
-    font-size: 1.1rem;
-    transition: border-color 0.3s;
-  }
-  
-  .salary-input-group input:focus {
-    outline: none;
-    border-color: #667eea;
-  }
-  
-  .today-earnings {
-    background: #f8f9fa;
-    padding: 15px;
-    border-radius: 6px;
-    margin-top: 15px;
-  }
-  
-  .earning-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    font-size: 1rem;
-  }
-  
-  .earning-row.total {
-    border-top: 2px solid #667eea;
-    margin-top: 10px;
-    padding-top: 15px;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: #667eea;
-  }
-  
-  .earning-row .amount {
-    font-weight: 600;
-    color: #28a745;
-  }
-  
-  .earning-row.total .amount {
-    color: #667eea;
-  }
-  
-  .earning-history-page {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-  }
-  
-  .history-page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  
-  .history-page-header h2 {
-    color: #333;
-    margin: 0;
-    font-size: 2rem;
-  }
-  
-  .employee-filter {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-  }
-  
-  .employee-filter label {
-    font-weight: 600;
-    color: #495057;
-    font-size: 1rem;
-  }
-  
-  .employee-select {
-    padding: 10px 15px;
-    border: 2px solid #dee2e6;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #495057;
-    background: white;
-    cursor: pointer;
-    transition: all 0.3s;
-    min-width: 200px;
-  }
-  
-  .employee-select:hover {
-    border-color: #667eea;
-  }
-  
-  .employee-select:focus {
-    outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-  }
-  
-  .employee-history-card {
-    background: white;
-    border: 2px solid #dee2e6;
-    border-radius: 8px;
-    padding: 25px;
-    transition: all 0.3s;
-  }
-  
-  .employee-history-card:hover {
-    border-color: #667eea;
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
-  }
-  
+
   .employee-summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 25px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid #e9ecef;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  
-  .employee-info {
-    display: flex;
     flex-direction: column;
-    gap: 8px;
   }
-  
-  .employee-info h3 {
-    color: #667eea;
-    font-size: 1.5rem;
-    margin: 0;
-  }
-  
+
   .total-earnings-summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 15px;
-    flex: 1;
-    min-width: 300px;
+    grid-template-columns: 1fr;
   }
-  
-  .summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 12px;
-    background: #f8f9fa;
-    border-radius: 6px;
-  }
-  
-  .summary-item.total {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-  }
-  
-  .summary-item .label {
-    font-size: 0.85rem;
-    opacity: 0.8;
-  }
-  
-  .summary-item.total .label {
-    opacity: 0.9;
-  }
-  
-  .summary-item .value {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: #28a745;
-  }
-  
-  .summary-item.total .value {
-    color: white;
-  }
-  
+
   .history-table {
-    overflow-x: auto;
+    font-size: 0.9rem;
   }
-  
-  .history-table table {
+
+  .history-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .employee-filter {
     width: 100%;
-    border-collapse: collapse;
+    flex-direction: column;
+    align-items: flex-start;
   }
-  
-  .history-table th {
-    background: #667eea;
-    color: white;
-    padding: 12px;
-    text-align: left;
-    font-weight: 600;
+
+  .employee-select {
+    width: 100%;
+    min-width: 100%;
   }
-  
-  .history-table td {
-    padding: 12px;
-    border-bottom: 1px solid #dee2e6;
-    color: #495057;
+
+  .employee-avatar-placeholder,
+  .employee-avatar-placeholder-large {
+    transform: none !important;
   }
-  
-  .history-table tr:hover {
-    background: #f8f9fa;
-  }
-  
-  .history-table .total-cell {
-    font-weight: 700;
-    color: #667eea;
-  }
-  
-  .history-table .no-data {
-    text-align: center;
-    color: #6c757d;
-    padding: 30px;
-    font-style: italic;
-  }
-  
-  @media (max-width: 768px) {
-    .employees-salary-grid {
-      grid-template-columns: 1fr;
-    }
-  
-    .employee-summary {
-      flex-direction: column;
-    }
-  
-    .total-earnings-summary {
-      grid-template-columns: 1fr;
-    }
-  
-    .history-table {
-      font-size: 0.9rem;
-    }
-  
-    .history-page-header {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  
-    .employee-filter {
-      width: 100%;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  
-    .employee-select {
-      width: 100%;
-      min-width: 100%;
-    }
-    
-    .employee-avatar-placeholder,
-    .employee-avatar-placeholder-large {
-      transform: none !important;
-    }
-  }
+}

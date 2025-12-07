@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { getAllImagePaths } from '../utils/imageLoader';
+import React, { useState, useEffect } from 'react';
+import { getAllImagePaths, checkImageExists } from '../utils/imageLoader';
 
 /**
  * Enhanced Employee Image Component with beautiful placeholders
@@ -7,20 +7,50 @@ import { getAllImagePaths } from '../utils/imageLoader';
 function EmployeeImage({ 
   basePath, 
   alt, 
-  className, 
-  placeholderClassName,
+  className = '', 
+  placeholderClassName = '',
   placeholderText,
   size = 'medium' // small, medium, large
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showPlaceholder, setShowPlaceholder] = useState(false);
+  const [imagePaths, setImagePaths] = useState([]);
   
-  const imagePaths = getAllImagePaths(basePath);
-  const currentImagePath = imagePaths[currentImageIndex];
+  // Define sizes based on the size prop
+  const sizeMap = {
+    small: { 
+      width: 40, 
+      height: 40, 
+      fontSize: '0.9rem',
+      borderRadius: '20px'
+    },
+    medium: { 
+      width: 50, 
+      height: 50, 
+      fontSize: '1.2rem',
+      borderRadius: '25px'
+    },
+    large: { 
+      width: 60, 
+      height: 60, 
+      fontSize: '1.5rem',
+      borderRadius: '30px'
+    }
+  };
+
+  const currentSize = sizeMap[size] || sizeMap.medium;
 
   // Generate consistent color based on text
   const getAvatarColor = (text) => {
-    const colors = ['color-1', 'color-2', 'color-3', 'color-4', 'color-5', 'color-6'];
+    const colors = [
+      'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+      'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+      'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+      'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)'
+    ];
+    
     if (!text) return colors[0];
     
     const hash = text.split('').reduce((a, b) => {
@@ -30,6 +60,29 @@ function EmployeeImage({
     
     return colors[Math.abs(hash) % colors.length];
   };
+
+  useEffect(() => {
+    if (basePath) {
+      const paths = getAllImagePaths(basePath);
+      setImagePaths(paths);
+      
+      // Check if any image exists
+      const checkImages = async () => {
+        let foundValid = false;
+        for (const path of paths) {
+          if (await checkImageExists(path)) {
+            foundValid = true;
+            break;
+          }
+        }
+        setShowPlaceholder(!foundValid);
+      };
+      
+      checkImages();
+    } else {
+      setShowPlaceholder(true);
+    }
+  }, [basePath]);
 
   const handleImageError = () => {
     if (currentImageIndex < imagePaths.length - 1) {
@@ -43,14 +96,25 @@ function EmployeeImage({
     setShowPlaceholder(false);
   };
 
-  if (showPlaceholder) {
-    const colorClass = getAvatarColor(placeholderText || alt);
-    const sizeClass = size === 'large' ? 'employee-avatar-placeholder-large' : 'employee-avatar-placeholder';
+  if (showPlaceholder || !imagePaths.length) {
+    const avatarBackground = getAvatarColor(placeholderText || alt);
     const initial = (placeholderText || alt?.charAt(0) || '?').toUpperCase();
     
     return (
       <div 
-        className={`${sizeClass} ${colorClass} ${placeholderClassName || ''}`}
+        className={`employee-avatar-placeholder ${placeholderClassName || ''}`}
+        style={{
+          width: currentSize.width,
+          height: currentSize.height,
+          fontSize: currentSize.fontSize,
+          borderRadius: currentSize.borderRadius,
+          background: avatarBackground,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'white',
+          fontWeight: 'bold'
+        }}
         title={alt}
       >
         {initial}
@@ -58,13 +122,21 @@ function EmployeeImage({
     );
   }
 
+  const currentImagePath = imagePaths[currentImageIndex];
+
   return (
     <img
       src={currentImagePath}
       alt={alt}
-      className={className}
+      className={`employee-profile-pic ${className}`}
       onError={handleImageError}
       onLoad={handleImageLoad}
+      style={{
+        width: currentSize.width,
+        height: currentSize.height,
+        borderRadius: currentSize.borderRadius,
+        objectFit: 'cover'
+      }}
     />
   );
 }

@@ -18,6 +18,52 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
     address: '',
     joinDate: ''
   });
+  const [errors, setErrors] = useState({});
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // Validation functions
+  const validatePhone = (phone) => {
+    if (!phone) return { isValid: true, message: '' };
+    const phoneRegex = /^[6-9]\d{9}$/;
+    const isValid = phoneRegex.test(phone);
+    return {
+      isValid,
+      message: isValid ? '' : 'Please enter a valid 10-digit Indian mobile number'
+    };
+  };
+
+  const validateEmail = (email) => {
+    if (!email) return { isValid: true, message: '' };
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const isValid = emailRegex.test(email);
+    return {
+      isValid,
+      message: isValid ? '' : 'Please enter a valid email address'
+    };
+  };
+
+  // Real-time field validation
+  const validateField = (field, value) => {
+    switch (field) {
+      case 'phone':
+        return validatePhone(value);
+      case 'email':
+        return validateEmail(value);
+      default:
+        return { isValid: true, message: '' };
+    }
+  };
+
+  // Handle field blur for validation
+  const handleFieldBlur = (field) => (e) => {
+    const value = e.target.value;
+    const validation = validateField(field, value);
+    
+    setFieldErrors(prev => ({
+      ...prev,
+      [field]: validation.message
+    }));
+  };
 
   const filteredEmployees = employees.filter(emp => {
     const searchLower = searchTerm.toLowerCase();
@@ -30,6 +76,49 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
     );
   });
 
+  // Handle profile picture upload
+  const handleProfilePictureUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+      if (!validTypes.includes(file.type)) {
+        alert('Please select a valid image file (JPEG, PNG, GIF)');
+        e.target.value = ''; // Clear the input
+        return;
+      }
+      
+      // Validate file size (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Please select an image smaller than 2MB');
+        e.target.value = ''; // Clear the input
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setFormData(prev => ({
+          ...prev,
+          profilePic: event.target.result
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Remove profile picture
+  const handleRemoveProfilePicture = () => {
+    setFormData(prev => ({
+      ...prev,
+      profilePic: ''
+    }));
+    // Clear the file input
+    const fileInput = document.querySelector('.profile-upload-input');
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
+
   const handleAddNew = () => {
     setIsAdding(true);
     setIsEditing(false);
@@ -38,12 +127,14 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
       id: `emp${Date.now()}`,
       name: '',
       code: '',
-      profilePic: '/employees/emp',
+      profilePic: '',
       phone: '',
       email: '',
       address: '',
       joinDate: format(new Date(), 'yyyy-MM-dd')
     });
+    setErrors({});
+    setFieldErrors({});
   };
 
   const handleEdit = (employee) => {
@@ -54,12 +145,14 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
       id: employee.id,
       name: employee.name || '',
       code: employee.code || '',
-      profilePic: employee.profilePic || '/employees/emp',
+      profilePic: employee.profilePic || '',
       phone: employee.phone || '',
       email: employee.email || '',
       address: employee.address || '',
       joinDate: employee.joinDate || format(new Date(), 'yyyy-MM-dd')
     });
+    setErrors({});
+    setFieldErrors({});
   };
 
   const handleCancel = () => {
@@ -76,11 +169,46 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
       address: '',
       joinDate: ''
     });
+    setErrors({});
+    setFieldErrors({});
+  };
+
+  // Validate entire form
+  const validateForm = () => {
+    const newErrors = {};
+    const newFieldErrors = {};
+
+    // Validate required fields
+    if (!formData.name.trim()) {
+      newErrors.name = 'Employee name is required';
+    }
+
+    if (!formData.code.trim()) {
+      newErrors.code = 'Employee code is required';
+    }
+
+    // Validate phone
+    const phoneValidation = validatePhone(formData.phone);
+    if (!phoneValidation.isValid) {
+      newFieldErrors.phone = phoneValidation.message;
+    }
+
+    // Validate email
+    const emailValidation = validateEmail(formData.email);
+    if (!emailValidation.isValid) {
+      newFieldErrors.email = emailValidation.message;
+    }
+
+    setErrors(newErrors);
+    setFieldErrors(prev => ({ ...prev, ...newFieldErrors }));
+
+    return Object.keys(newErrors).length === 0 && 
+           Object.values(newFieldErrors).every(error => !error);
   };
 
   const handleSave = () => {
-    if (!formData.name || !formData.code) {
-      alert('Please fill in employee name and code.');
+    if (!validateForm()) {
+      alert('Please fix the validation errors before saving.');
       return;
     }
 
@@ -90,7 +218,7 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
       // Add new employee
       const newEmployee = {
         ...formData,
-        profilePic: formData.profilePic || `/employees/${formData.id}`
+        profilePic: formData.profilePic || ''
       };
       updatedEmployees.push(newEmployee);
     } else if (isEditing && selectedEmployee) {
@@ -126,15 +254,30 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
     }
   };
 
-  const handleImagePathChange = (e) => {
+  // Handle input changes with validation
+  const handleInputChange = (field) => (e) => {
     const value = e.target.value;
-    // If user enters full path, use it; otherwise assume it's just the base name
-    if (value.startsWith('/')) {
-      setFormData({ ...formData, profilePic: value });
-    } else if (value) {
-      setFormData({ ...formData, profilePic: `/employees/${value}` });
-    } else {
-      setFormData({ ...formData, profilePic: `/employees/${formData.id}` });
+    
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors(prev => ({
+        ...prev,
+        [field]: ''
+      }));
+    }
+
+    // Real-time validation for specific fields
+    if (['phone', 'email'].includes(field)) {
+      const validation = validateField(field, value);
+      setFieldErrors(prev => ({
+        ...prev,
+        [field]: validation.message
+      }));
     }
   };
 
@@ -175,16 +318,23 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
                   className={`employee-list-item ${selectedEmployee?.id === employee.id ? 'selected' : ''}`}
                   onClick={() => handleEdit(employee)}
                 >
-                  <EmployeeImage
-                    basePath={employee.profilePic || `/employees/${employee.id}`}
-                    alt={employee.name}
-                    className="employee-list-pic"
-                    placeholderClassName="employee-list-placeholder"
-                    placeholderText={employee.name.charAt(0)}
-                  />
+                  {employee.profilePic ? (
+                    <img 
+                      src={employee.profilePic} 
+                      alt={employee.name}
+                      className="employee-list-pic"
+                    />
+                  ) : (
+                    <div className="employee-list-placeholder">
+                      {employee.name.charAt(0)}
+                    </div>
+                  )}
                   <div className="employee-list-info">
                     <div className="employee-list-name">{employee.name}</div>
                     <div className="employee-list-code">{employee.code}</div>
+                    {employee.phone && (
+                      <div className="employee-list-phone">📞 {employee.phone}</div>
+                    )}
                   </div>
                   <div className="employee-list-actions">
                     <button
@@ -226,44 +376,24 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
                   <input
                     type="text"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={handleInputChange('name')}
                     placeholder="Enter employee name"
+                    className={`form-input ${errors.name ? 'error' : ''}`}
                     required
                   />
+                  {errors.name && <div className="error-message">{errors.name}</div>}
                 </div>
                 <div className="form-group">
                   <label>Employee Code *</label>
                   <input
                     type="text"
                     value={formData.code}
-                    onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
+                    onChange={handleInputChange('code')}
                     placeholder="e.g., EMP1"
+                    className={`form-input ${errors.code ? 'error' : ''}`}
                     required
                   />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Profile Picture Path</label>
-                  <input
-                    type="text"
-                    value={formData.profilePic}
-                    onChange={handleImagePathChange}
-                    placeholder="/employees/emp1 or just emp1"
-                  />
-                  <small className="form-hint">
-                    Enter base path (e.g., /employees/emp1) or just filename (e.g., emp1). 
-                    System will try .webp, .jpg, .jpeg, .png formats.
-                  </small>
-                </div>
-                <div className="form-group">
-                  <label>Join Date</label>
-                  <input
-                    type="date"
-                    value={formData.joinDate}
-                    onChange={(e) => setFormData({ ...formData, joinDate: e.target.value })}
-                  />
+                  {errors.code && <div className="error-message">{errors.code}</div>}
                 </div>
               </div>
 
@@ -273,17 +403,42 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
                   <input
                     type="tel"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="Enter phone number"
+                    onChange={handleInputChange('phone')}
+                    onBlur={handleFieldBlur('phone')}
+                    placeholder="Enter 10-digit mobile number"
+                    className={`form-input ${fieldErrors.phone ? 'error' : ''}`}
+                    maxLength="10"
                   />
+                  {fieldErrors.phone && <div className="error-message">{fieldErrors.phone}</div>}
+                  {formData.phone && !fieldErrors.phone && (
+                    <div className="success-message">✓ Valid mobile number</div>
+                  )}
                 </div>
                 <div className="form-group">
                   <label>Email</label>
                   <input
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={handleInputChange('email')}
+                    onBlur={handleFieldBlur('email')}
                     placeholder="Enter email address"
+                    className={`form-input ${fieldErrors.email ? 'error' : ''}`}
+                  />
+                  {fieldErrors.email && <div className="error-message">{fieldErrors.email}</div>}
+                  {formData.email && !fieldErrors.email && (
+                    <div className="success-message">✓ Valid email</div>
+                  )}
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Join Date</label>
+                  <input
+                    type="date"
+                    value={formData.joinDate}
+                    onChange={handleInputChange('joinDate')}
+                    className="form-input"
                   />
                 </div>
               </div>
@@ -292,26 +447,45 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
                 <label>Address</label>
                 <textarea
                   value={formData.address}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  onChange={handleInputChange('address')}
                   placeholder="Enter address"
                   rows="3"
+                  className="form-textarea"
                 />
               </div>
 
-              {formData.profilePic && (
-                <div className="profile-preview">
-                  <label>Profile Picture Preview</label>
-                  <div className="preview-container">
-                    <EmployeeImage
-                      basePath={formData.profilePic}
-                      alt={formData.name || 'Employee'}
-                      className="preview-image"
-                      placeholderClassName="preview-placeholder"
-                      placeholderText={formData.name.charAt(0) || '?'}
-                    />
-                  </div>
+              {/* Profile Picture Upload Section */}
+              <div className="form-group">
+                <label>Profile Picture</label>
+                <div className="profile-upload-section">
+                  {formData.profilePic ? (
+                    <div className="profile-preview">
+                      <div className="preview-container">
+                        <img 
+                          src={formData.profilePic} 
+                          alt="Profile Preview" 
+                          className="preview-image"
+                        />
+                        <button 
+                          type="button"
+                          onClick={handleRemoveProfilePicture}
+                          className="remove-pic-btn"
+                        >
+                          🗑️ Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/gif"
+                    onChange={handleProfilePictureUpload}
+                    className="profile-upload-input"
+                  />
+                  <small>Upload employee profile picture (optional, max 2MB, JPEG/PNG/GIF)</small>
                 </div>
-              )}
+              </div>
 
               <div className="form-actions">
                 <button className="save-btn" onClick={handleSave}>
@@ -333,13 +507,17 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
             </div>
             <div className="employee-details-view">
               <div className="detail-profile">
-                <EmployeeImage
-                  basePath={selectedEmployee.profilePic || `/employees/${selectedEmployee.id}`}
-                  alt={selectedEmployee.name}
-                  className="detail-profile-pic"
-                  placeholderClassName="detail-profile-placeholder"
-                  placeholderText={selectedEmployee.name.charAt(0)}
-                />
+                {selectedEmployee.profilePic ? (
+                  <img 
+                    src={selectedEmployee.profilePic} 
+                    alt={selectedEmployee.name}
+                    className="detail-profile-pic"
+                  />
+                ) : (
+                  <div className="detail-profile-placeholder">
+                    {selectedEmployee.name.charAt(0)}
+                  </div>
+                )}
               </div>
               <div className="detail-info">
                 <div className="detail-item">
@@ -386,4 +564,3 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
 }
 
 export default EmployeeProfileManager;
-

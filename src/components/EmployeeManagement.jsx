@@ -7,12 +7,44 @@ import CustomDropdown from './CustomDropdown';
 import './EmployeeManagement.css';
 
 function EmployeeManagement({ employees, onEmployeesUpdate }) {
-  const [activePage, setActivePage] = useState('today');
+  const [activePage, setActivePage] = useState(() => {
+    return localStorage.getItem('employeeActivePage') || 'today';
+  });
   const [invoices, setInvoices] = useState([]);
   const [dailySalaries, setDailySalaries] = useState({});
   const [todaySalaries, setTodaySalaries] = useState({});
   const [selectedEmployeeFilter, setSelectedEmployeeFilter] = useState('all');
-  const [focusedInput, setFocusedInput] = useState(null); // Track focused input
+  const [focusedInput, setFocusedInput] = useState(null);
+
+  // Save active page to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('employeeActivePage', activePage);
+    
+    const employeeState = {
+      activePage,
+      selectedEmployeeFilter,
+      lastSaved: new Date().toISOString()
+    };
+    localStorage.setItem('employeePageState', JSON.stringify(employeeState));
+  }, [activePage, selectedEmployeeFilter]);
+
+  // Load detailed state from localStorage on component mount
+  useEffect(() => {
+    const savedEmployeeState = localStorage.getItem('employeePageState');
+    if (savedEmployeeState) {
+      try {
+        const employeeState = JSON.parse(savedEmployeeState);
+        if (employeeState.activePage) {
+          setActivePage(employeeState.activePage);
+        }
+        if (employeeState.selectedEmployeeFilter) {
+          setSelectedEmployeeFilter(employeeState.selectedEmployeeFilter);
+        }
+      } catch (error) {
+        console.error('Error loading employee state:', error);
+      }
+    }
+  }, []);
 
   const handleArrowKeyPress = (e) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -20,18 +52,17 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
     }
   };
 
-  // FIXED: Enhanced number input handler with better validation
+  // Enhanced number input handler with better validation
   const handleNumberInput = (employeeId) => (e) => {
     const value = e.target.value;
     
     // Allow empty input, numbers, and decimal points
     if (value === '' || /^-?\d*\.?\d*$/.test(value)) {
-      // If input is being cleared or has valid number format, update state
       handleSalaryChange(employeeId, value);
     }
   };
 
-  // FIXED: Handle focus to clear the initial zero
+  // Handle focus to clear the initial zero
   const handleInputFocus = (employeeId) => (e) => {
     setFocusedInput(employeeId);
     const currentValue = todaySalaries[employeeId];
@@ -42,7 +73,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
     }
   };
 
-  // FIXED: Handle blur to format the value properly
+  // Handle blur to format the value properly
   const handleInputBlur = (employeeId) => (e) => {
     setFocusedInput(null);
     const value = e.target.value;
@@ -67,14 +98,29 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
     // Load daily salaries from localStorage
     const savedSalaries = localStorage.getItem('maanWaterServiceSalaries');
     if (savedSalaries) {
-      setDailySalaries(JSON.parse(savedSalaries));
-    }
-
-    // Load today's salaries
-    const today = format(new Date(), 'yyyy-MM-dd');
-    const savedTodaySalaries = localStorage.getItem(`maanWaterServiceSalaries_${today}`);
-    if (savedTodaySalaries) {
-      setTodaySalaries(JSON.parse(savedTodaySalaries));
+      const parsedSalaries = JSON.parse(savedSalaries);
+      setDailySalaries(parsedSalaries);
+      
+      // Load today's salaries from both sources
+      const today = format(new Date(), 'yyyy-MM-dd');
+      
+      // First try to get from today's specific storage
+      const savedTodaySalaries = localStorage.getItem(`maanWaterServiceSalaries_${today}`);
+      if (savedTodaySalaries) {
+        setTodaySalaries(JSON.parse(savedTodaySalaries));
+      } else {
+        // Fallback to main salaries storage for today
+        const todayFromMain = parsedSalaries[today] || {};
+        setTodaySalaries(todayFromMain);
+        
+        // Also save to today's specific storage for consistency
+        localStorage.setItem(`maanWaterServiceSalaries_${today}`, JSON.stringify(todayFromMain));
+      }
+    } else {
+      // Initialize if no salaries exist
+      const today = format(new Date(), 'yyyy-MM-dd');
+      localStorage.setItem('maanWaterServiceSalaries', JSON.stringify({}));
+      localStorage.setItem(`maanWaterServiceSalaries_${today}`, JSON.stringify({}));
     }
   };
 
@@ -89,13 +135,40 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
     }
   }, [activePage]);
 
+  // Auto-save when component unmounts or refreshes
+  useEffect(() => {
+    // Auto-save function
+    const autoSave = () => {
+      const today = format(new Date(), 'yyyy-MM-dd');
+      if (Object.keys(todaySalaries).length > 0) {
+        localStorage.setItem(`maanWaterServiceSalaries_${today}`, JSON.stringify(todaySalaries));
+        
+        // Also update main salaries
+        const newDailySalaries = {
+          ...dailySalaries,
+          [today]: todaySalaries
+        };
+        localStorage.setItem('maanWaterServiceSalaries', JSON.stringify(newDailySalaries));
+      }
+    };
+
+    // Auto-save when component unmounts
+    return () => {
+      autoSave();
+    };
+  }, [todaySalaries, dailySalaries]);
+
   const handleSalaryChange = (employeeId, value) => {
     const today = format(new Date(), 'yyyy-MM-dd');
+    
+    // Update today's salaries
     const newTodaySalaries = {
       ...todaySalaries,
       [employeeId]: value
     };
     setTodaySalaries(newTodaySalaries);
+    
+    // Save today's salaries to localStorage with today's date
     localStorage.setItem(`maanWaterServiceSalaries_${today}`, JSON.stringify(newTodaySalaries));
 
     // Update daily salaries with parsed value
@@ -108,6 +181,8 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
       }
     };
     setDailySalaries(newDailySalaries);
+    
+    // Save to main salaries storage
     localStorage.setItem('maanWaterServiceSalaries', JSON.stringify(newDailySalaries));
   };
 
@@ -269,25 +344,66 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
     }))
   ];
 
+  // Enhanced page change handler with persistence
+  const handlePageChange = (pageName) => {
+    setActivePage(pageName);
+    
+    // Save page-specific state
+    const pageState = {
+      page: pageName,
+      timestamp: new Date().toISOString(),
+      selectedEmployeeFilter
+    };
+    localStorage.setItem(`employeePage_${pageName}`, JSON.stringify(pageState));
+  };
+
+  const handleSaveTodayData = () => {
+    const today = format(new Date(), 'yyyy-MM-dd');
+    localStorage.setItem(`maanWaterServiceSalaries_${today}`, JSON.stringify(todaySalaries));
+    
+    // Also update main salaries
+    const newDailySalaries = {
+      ...dailySalaries,
+      [today]: todaySalaries
+    };
+    localStorage.setItem('maanWaterServiceSalaries', JSON.stringify(newDailySalaries));
+    
+    alert('Today\'s salaries saved successfully!');
+  };
+
   return (
     <div className="employee-management">
       <h2>👥 Employee Management</h2>
+      
+      {/* Auto-save indicator */}
+      <div className="auto-save-indicator" style={{ 
+        marginBottom: '15px', 
+        padding: '8px 12px', 
+        background: '#f0f8ff', 
+        borderRadius: '4px', 
+        fontSize: '12px',
+        textAlign: 'center'
+      }}>
+        <span className="auto-save-badge">💾 Auto-saving</span>
+        <small> Page selection and data preserved on refresh</small>
+      </div>
+
       <div className="employee-nav">
         <button
           className={activePage === 'today' ? 'active' : ''}
-          onClick={() => setActivePage('today')}
+          onClick={() => handlePageChange('today')}
         >
           Today's Pay
         </button>
         <button
           className={activePage === 'history' ? 'active' : ''}
-          onClick={() => setActivePage('history')}
+          onClick={() => handlePageChange('history')}
         >
           Earning History
         </button>
         <button
           className={activePage === 'profiles' ? 'active' : ''}
-          onClick={() => setActivePage('profiles')}
+          onClick={() => handlePageChange('profiles')}
         >
           Manage Profiles
         </button>
@@ -295,8 +411,18 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
 
       {activePage === 'today' && (
         <div className="today-pay-page">
-          <h2>Today's Employee Pay</h2>
-          <p className="page-date">{format(new Date(), 'EEEE, MMMM dd, yyyy')}</p>
+          <div className="page-header-with-save">
+            <div>
+              <h2>Today's Employee Pay</h2>
+              <p className="page-date">{format(new Date(), 'EEEE, MMMM dd, yyyy')}</p>
+            </div>
+            <button 
+              className="save-today-btn"
+              onClick={handleSaveTodayData}
+            >
+              💾 Save Today's Data
+            </button>
+          </div>
           
           <div className="employees-salary-grid">
             {currentEmployees.map(employee => {
@@ -338,6 +464,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
                       className="employee-profile-pic"
                       placeholderClassName="employee-avatar-placeholder"
                       placeholderText={employee.name.charAt(0)}
+                      size="medium"
                     />
                     <div className="employee-info">
                       <h3>{employee.name}</h3>
@@ -422,6 +549,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate }) {
                           className="employee-profile-pic-large"
                           placeholderClassName="employee-avatar-placeholder-large"
                           placeholderText={employee.name.charAt(0)}
+                          size="large"
                         />
                         <div className="employee-details">
                           <h3>{employee.name}</h3>

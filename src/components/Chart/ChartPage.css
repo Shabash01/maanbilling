@@ -1,0 +1,100 @@
+.chart-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.chart-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 12px;
+  color: white;
+}
+
+.chart-header h2 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.chart-header p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  margin: 0;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #e9ecef;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.chart-tab-btn {
+  padding: 15px 30px;
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #495057;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  border-radius: 8px 8px 0 0;
+}
+
+.chart-tab-btn:hover {
+  color: #667eea;
+  background: #4876a5;
+}
+
+.chart-tab-btn.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.chart-content {
+  min-height: 600px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .chart-page {
+    padding: 15px;
+  }
+  
+  .chart-header h2 {
+    font-size: 2rem;
+  }
+  
+  .chart-tabs {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .chart-tab-btn {
+    width: 100%;
+    max-width: 300px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-header h2 {
+    font-size: 1.8rem;
+  }
+  
+  .chart-tab-btn {
+    padding: 12px 20px;
+    font-size: 1rem;
+  }
+}
