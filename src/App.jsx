@@ -380,6 +380,8 @@ function App() {
   // Check if user has permission to access a feature
   const hasPermission = (permission) => {
     if (!user) return false;
+    if (permission === 'manage_manager') return user.role === 'Manager';
+    if (permission === 'view_invoices' && user.role === 'Manager') return false;
     if (user.permissions && user.permissions.includes('admin')) return true;
     if (user.permissions && user.permissions.includes(permission)) return true;
 
@@ -552,7 +554,7 @@ function App() {
                   </button>
                 </div>
               )}
-              {hasPermission('manage_manager') && (
+              {user.role === 'Manager' && hasPermission('manage_manager') && (
                 <div className="nav-section">
                   <h3 className="nav-section-title">Manager</h3>
                   <button
@@ -599,7 +601,7 @@ function App() {
                 onNewInvoice={handleNewInvoice}
               />
             )}
-            {activeTab === 'history' && (
+            {activeTab === 'history' && hasPermission('view_invoices') && (
               <ServiceHistory
                 invoices={invoices}
                 onInvoiceSelect={(invoice) => {
@@ -608,23 +610,23 @@ function App() {
                 }}
               />
             )}
-            {activeTab === 'employees' && (
+            {activeTab === 'employees' && hasPermission('admin') && (
               <EmployeeManagement
                 employees={employees}
                 onEmployeesUpdate={setEmployees}
                 currentUser={user}
               />
             )}
-            {activeTab === 'detailing' && (
+            {activeTab === 'detailing' && hasPermission('admin') && (
               <Detailing onNavigate={setActiveTab} currentUser={user} />
             )}
-            {activeTab === 'billingModule' && (
+            {activeTab === 'billingModule' && hasPermission('admin') && (
               <BillingPage />
             )}
             {activeTab === 'billingEvaluation' && hasPermission('admin') && (
               <BillingEvaluation />
             )}
-            {activeTab === 'manager' && hasPermission('manage_manager') && (
+            {activeTab === 'manager' && user.role === 'Manager' && hasPermission('manage_manager') && (
               <ManagerSection
                 employees={employees}
                 onEmployeesUpdate={setEmployees}

@@ -18,7 +18,42 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
     { value: 'total', label: 'Total' }
   ];
 
-  const filteredInvoices = invoices
+  const historyInvoices = (Array.isArray(invoices) ? invoices : []).map(invoice => ({
+    ...invoice,
+    id: String(invoice.id || ''),
+    date: invoice.date || invoice.createdAt || new Date().toISOString(),
+    customer: {
+      ...(invoice.customer || {}),
+      name: String(invoice.customer?.name || invoice.customerName || ''),
+      phone: String(invoice.customer?.phone || invoice.phone || ''),
+      email: String(invoice.customer?.email || invoice.email || '')
+    },
+    vehicle: {
+      ...(invoice.vehicle || {}),
+      type: invoice.vehicle?.type || invoice.vehicleTypeId || invoice.vehicleType || '',
+      typeName: invoice.vehicle?.typeName || invoice.vehicleTypeName || invoice.vehicleType || '',
+      license: invoice.vehicle?.license || invoice.licensePlate || ''
+    },
+    employee: invoice.employee ? {
+      ...invoice.employee,
+      name: String(invoice.employee.name || ''),
+      tips: Number(invoice.employee.tips) || 0
+    } : null,
+    items: Array.isArray(invoice.items) ? invoice.items.map(item => ({
+      ...item,
+      serviceName: String(item?.serviceName || item?.name || '')
+    })) : [],
+    employees: Array.isArray(invoice.employees)
+      ? invoice.employees.map(employee => ({
+        ...employee,
+        name: String(employee?.name || ''),
+        tips: Number(employee?.tips) || 0
+      }))
+      : [],
+    total: Number(invoice.total) || 0
+  }));
+
+  const filteredInvoices = historyInvoices
     .filter(invoice => {
       const searchLower = searchTerm.toLowerCase();
       return (
@@ -27,8 +62,8 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
         invoice.customer.email?.toLowerCase().includes(searchLower) ||
         invoice.vehicle.license?.toLowerCase().includes(searchLower) ||
         invoice.id.includes(searchLower) ||
-        invoice.employee?.name?.toLowerCase().includes(searchLower) ||
-        (invoice.employees && invoice.employees.some(emp => emp.name.toLowerCase().includes(searchLower)))
+        String(invoice.employee?.name || '').toLowerCase().includes(searchLower) ||
+        invoice.employees.some(emp => emp.name.toLowerCase().includes(searchLower))
       );
     })
     .sort((a, b) => {
@@ -51,8 +86,8 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
       return sortOrder === 'asc' ? comparison : -comparison;
     });
 
-  const totalRevenue = invoices.reduce((sum, invoice) => sum + invoice.total, 0);
-  const totalInvoices = invoices.length;
+  const totalRevenue = historyInvoices.reduce((sum, invoice) => sum + invoice.total, 0);
+  const totalInvoices = historyInvoices.length;
 
   // Style for consistent image sizing
   const imageStyle = {
@@ -111,7 +146,7 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
 
       {filteredInvoices.length === 0 ? (
         <div className="empty-state">
-          {invoices.length === 0 ? (
+          {historyInvoices.length === 0 ? (
             <>
               <p>No invoices yet.</p>
               <p>Create your first invoice to get started!</p>
@@ -137,7 +172,9 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
                   <div className="invoice-card-id">
                     <strong>Invoice #{invoice.id}</strong>
                     <span className="invoice-date">
-                      {format(new Date(invoice.date), 'MMM dd, yyyy')}
+                      {Number.isNaN(new Date(invoice.date).getTime())
+                        ? 'Date unavailable'
+                        : format(new Date(invoice.date), 'MMM dd, yyyy')}
                     </span>
                   </div>
                   <div className="invoice-card-total">
@@ -175,7 +212,7 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
                                         style={imageStyle}
                                       />
                                     )}
-                                    <span>{emp.name} (₹{emp.tips.toFixed(2)})</span>
+                                    <span>{emp.name} (₹{(Number(emp.tips) || 0).toFixed(2)})</span>
                                   </div>
                                 );
                               })
@@ -197,8 +234,8 @@ function ServiceHistory({ invoices, onInvoiceSelect }) {
                                       )}
                                       <span>
                                         {invoice.employee.name}
-                                        {invoice.tips > 0 && (
-                                          <span className="tips-badge"> Tips: ₹{invoice.tips.toFixed(2)}</span>
+                                        {Number(invoice.tips) > 0 && (
+                                          <span className="tips-badge"> Tips: ₹{Number(invoice.tips).toFixed(2)}</span>
                                         )}
                                       </span>
                                     </>

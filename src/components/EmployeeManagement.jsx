@@ -20,6 +20,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
   const [userAccounts, setUserAccounts] = useState([]);
   const [showUserForm, setShowUserForm] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [userFormError, setUserFormError] = useState('');
   const [newUser, setNewUser] = useState({
     username: '',
     password: '',
@@ -99,6 +100,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
     }
 
     setEditingUser(null);
+    setUserFormError('');
     setNewUser({
       username: '',
       password: '',
@@ -119,6 +121,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
     }
 
     setEditingUser(user);
+    setUserFormError('');
     setNewUser({
       username: user.username,
       password: '',
@@ -178,38 +181,39 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
 
   const handleSaveUser = async (e) => {
     e.preventDefault();
+    setUserFormError('');
 
     if (!isAdmin) {
-      alert('Permission denied. Only administrators can manage users.');
+      setUserFormError('Permission denied. Only administrators can manage users.');
       return;
     }
 
     // Validation
     const normalizedUsername = newUser.username.trim().normalize('NFKC');
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}$/.test(normalizedUsername)) {
-      alert('Username must be 3-30 characters and use letters, numbers, dots, underscores, or hyphens.');
+      setUserFormError('Username must be 3-30 characters and use letters, numbers, dots, underscores, or hyphens.');
       return;
     }
 
     if (!newUser.name.trim()) {
-      alert('Full name is required');
+      setUserFormError('Full name is required.');
       return;
     }
 
     // If creating new user or changing password
     if (!editingUser || newUser.password) {
       if (!newUser.password && !editingUser) {
-        alert('Password is required for new users');
+        setUserFormError('Password is required for new users.');
         return;
       }
 
       if (newUser.password && newUser.password.length < 8) {
-        alert('Password must be at least 8 characters');
+        setUserFormError('Password must be at least 8 characters.');
         return;
       }
 
       if (newUser.password !== newUser.confirmPassword) {
-        alert('Passwords do not match');
+        setUserFormError('Passwords do not match.');
         return;
       }
     }
@@ -223,7 +227,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
     );
 
     if (duplicateUser) {
-      alert('Username already exists. Please choose a different username.');
+      setUserFormError('Username already exists. Please choose a different username.');
       return;
     }
     const normalizedName = newUser.name.trim().normalize('NFKC').replace(/\s+/g, ' ').toLowerCase();
@@ -232,7 +236,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
       user.id !== editingUser?.id
     );
     if (duplicateName) {
-      alert('Full name already exists. Please check the existing account.');
+      setUserFormError('Full name already exists. Please check the existing account.');
       return;
     }
 
@@ -305,7 +309,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
       loadUserAccounts();
     } catch (error) {
       console.error('Error saving user:', error);
-      alert(['USERNAME_EXISTS', 'NAME_EXISTS'].includes(error.code) ? error.message : 'Failed to save user. Please try again.');
+      setUserFormError(error.message || 'Unable to save the user. Check the Google Sheets connection and try again.');
     }
   };
 
@@ -532,10 +536,11 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
       <div className="user-form-modal">
         <div className="modal-header">
           <h3>{editingUser ? 'Edit User' : 'Create New User'}</h3>
-          <button onClick={() => setShowUserForm(false)} className="close-btn">×</button>
+          <button type="button" onClick={() => { setShowUserForm(false); setUserFormError(''); }} className="close-btn">×</button>
         </div>
 
         <form onSubmit={handleSaveUser} className="user-form">
+          {userFormError && <div className="error-message" role="alert">{userFormError}</div>}
           <div className="form-group">
             <label>Username *</label>
             <input
@@ -630,7 +635,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
           </div>
 
           <div className="form-actions">
-            <button type="button" onClick={() => setShowUserForm(false)} className="cancel-btn">
+            <button type="button" onClick={() => { setShowUserForm(false); setUserFormError(''); }} className="cancel-btn">
               Cancel
             </button>
             <button type="submit" className="save-btn">
