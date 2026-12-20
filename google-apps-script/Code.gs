@@ -157,7 +157,10 @@ function doPost(e) {
         result = saveUser(data);
         break;
       case 'registerUser':
-        result = registerUser(data);
+        result = { success: false, error: 'Public account registration is disabled. Use the administrator setup page.' };
+        break;
+      case 'bootstrapAdmin':
+        result = bootstrapAdmin(data.user, data.token);
         break;
       case 'saveSalary':
         result = saveSalary(data);
@@ -1177,6 +1180,7 @@ function registerUser(user) {
     if (!username || !user.id || !/^\$2[aby]\$\d{2}\$/.test(passwordHash)) {
       return { success: false, error: 'A username and hashed password are required.' };
     }
+
     if (username.length < 3 || !(user.name || '').toString().trim()) {
       return { success: false, error: 'A full name and username of at least 3 characters are required.' };
     }
@@ -1219,6 +1223,68 @@ function registerUser(user) {
     );
     sheet.appendRow(row);
     return { success: true, message: 'User registered successfully', role: role };
+  } catch (error) {
+    return { success: false, error: error.toString() };
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
+  }
+}
+
+function bootstrapAdmin(user, token) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const properties = PropertiesService.getScriptProperties();
+    const expectedToken = properties.getProperty('ADMIN_BOOTSTRAP_TOKEN');
+    if (!expectedToken || !token || token.toString() !== expectedToken) {
+      return { success: false, error: 'The administrator setup token is invalid or has not been configured.' };
+    }
+
+    const username = (user.username || '').toString().trim().normalize('NFKC');
+    const passwordHash = (user.password || '').toString();
+    if (!user.id || username.length < 3 || !(user.name || '').toString().trim() ||
+        !/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}$/.test(username) ||
+        !/^\$2[aby]\$\d{2}\$/.test(passwordHash)) {
+      return { success: false, error: 'A valid name, username, and hashed password are required.' };
+    }
+
+    const usersSheet = getOrCreateUsersSheet_();
+    const sheet = usersSheet.sheet;
+    const columns = usersSheet.columns;
+    const values = sheet.getDataRange().getValues();
+    const hasAdministrator = values.slice(1).some(row =>
+      row[columns.id] && row[columns.role] === 'Administrator' &&
+      (columns.active < 0 || parseBooleanCell_(row[columns.active]) !== false)
+    );
+    if (hasAdministrator) {
+      return { success: false, error: 'An administrator account already exists. Sign in and manage accounts from User Management.' };
+    }
+
+    const normalizedUsername = normalizeUsername_(username);
+    if (values.slice(1).some(row =>
+      getUsernameFromRow_(row, columns) &&
+      normalizeUsername_(getUsernameFromRow_(row, columns)) === normalizedUsername
+    )) {
+      return { success: false, code: 'USERNAME_EXISTS', error: 'That username is already registered.' };
+    }
+    const normalizedName = normalizeUserName_(user.name);
+    if (values.slice(1).some(row =>
+      row[columns.name] && normalizeUserName_(row[columns.name]) === normalizedName
+    )) {
+      return { success: false, code: 'NAME_EXISTS', error: 'That full name is already registered.' };
+    }
+
+    const row = buildUserRow_(
+      new Array(sheet.getLastColumn()).fill(''),
+      columns,
+      { ...user, username: username, password: passwordHash, isActive: true },
+      'Administrator',
+      ['admin', 'manage_users', 'manage_billing', 'view_reports', 'manage_services'],
+      true
+    );
+    sheet.appendRow(row);
+    properties.deleteProperty('ADMIN_BOOTSTRAP_TOKEN');
+    return { success: true, message: 'Administrator account created successfully.', role: 'Administrator' };
   } catch (error) {
     return { success: false, error: error.toString() };
   } finally {

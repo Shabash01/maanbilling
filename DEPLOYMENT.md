@@ -8,3 +8,10 @@ The React frontend is deployed to GitHub Pages. Shared invoices, employee and cl
 4. Push to `main` or run **Deploy GitHub Pages** from the Actions tab. The site will be available at `https://shabash01.github.io/maanbilling/`.
 
 GitHub Pages serves only static files; the Apps Script endpoint remains responsible for shared, persistent application data.
+
+## Initial administrator setup
+
+1. In the Apps Script project, open **Project Settings → Script Properties** and add `ADMIN_BOOTSTRAP_TOKEN` with a long, unique, temporary value. Do not put this token in the repository or a frontend environment variable.
+2. Deploy `google-apps-script/Code.gs` as a new Web App version, keeping the existing `/exec` URL.
+3. Open `https://shabash01.github.io/maanbilling/admin/Password/`, enter the one-time token, and create the administrator login. The backend deletes the token after a successful creation and blocks additional administrator bootstrap once an active administrator exists.
+4. Sign in, open **Administration → Employee Management → User Accounts**, and create or update manager accounts there.

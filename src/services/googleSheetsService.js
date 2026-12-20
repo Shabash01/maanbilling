@@ -605,6 +605,21 @@ class GoogleSheetsService {
         return result;
     }
 
+    async bootstrapAdmin(user, token) {
+        if (!this.isOnline || !this.scriptURL) {
+            throw new Error('Administrator setup requires a connection to Google Sheets.');
+        }
+
+        const result = await this.makeRequest('bootstrapAdmin', { user, token }, 'POST');
+        if (!result.success) {
+            const error = new Error(result.error || 'Unable to create the administrator account.');
+            error.code = result.code;
+            throw error;
+        }
+
+        return result;
+    }
+
     async getUsers() {
         if (!this.isOnline || !this.scriptURL) {
             throw new Error('Sign-in requires a connection to the account service.');

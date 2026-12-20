@@ -5,34 +5,40 @@ import googleSheetsService from '../../services/googleSheetsService';
 import './Login.css';
 
 const Login = ({ onLogin }) => {
+  const adminSetupPath = `${import.meta.env.BASE_URL}admin/Password/`.replace(/\/+/g, '/');
+  const [isAdminSetupRoute, setIsAdminSetupRoute] = useState(
+    () => window.location.pathname.replace(/\/+$/, '').toLowerCase() === adminSetupPath.replace(/\/+$/, '').toLowerCase()
+      || new URLSearchParams(window.location.search).has('adminSetup')
+  );
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [isFirstTimeSetup, setIsFirstTimeSetup] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
   const [setupData, setSetupData] = useState({
     name: '',
     username: '',
     email: '',
     phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    bootstrapToken: ''
   });
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('adminSetup')) {
+      window.history.replaceState({}, '', adminSetupPath);
+      setIsAdminSetupRoute(true);
+    }
     checkFirstTimeSetup();
   }, []);
 
   const checkFirstTimeSetup = async () => {
     try {
-      const cloudUsers = await googleSheetsService.getUsers();
-      setIsFirstTimeSetup(cloudUsers.length === 0);
+      await googleSheetsService.getUsers();
     } catch (error) {
       console.error('Error checking first time setup:', error);
-      setIsFirstTimeSetup(false);
       setError(error.message || 'Unable to connect to the account service.');
     }
   };
@@ -103,30 +109,25 @@ const Login = ({ onLogin }) => {
         createdAt: new Date().toISOString()
       };
 
-      // Register in the shared sheet first so duplicate usernames are rejected atomically.
-      const registration = await googleSheetsService.registerUser(newUser);
+      await googleSheetsService.bootstrapAdmin(newUser, setupData.bootstrapToken);
       const registeredUser = {
         ...newUser,
-        role: registration.role || 'Service Provider',
-        permissions: registration.role === 'Administrator'
-          ? ['admin', 'manage_users', 'manage_billing', 'view_reports', 'manage_services']
-          : ['create_invoices', 'view_invoices', 'update_profile', 'view_services'],
-        isInitialAdmin: registration.role === 'Administrator'
+        role: 'Administrator',
+        permissions: ['admin', 'manage_users', 'manage_billing', 'view_reports', 'manage_services'],
+        isInitialAdmin: true
       };
       const users = JSON.parse(localStorage.getItem('maanWaterServiceUsers') || '[]');
       localStorage.setItem('maanWaterServiceUsers', JSON.stringify([...users, registeredUser]));
 
-      setIsFirstTimeSetup(false);
-      setIsSignUp(false);
-      setSetupData({ name: '', username: '', email: '', phone: '', password: '', confirmPassword: '' });
+      setIsAdminSetupRoute(false);
+      window.history.replaceState({}, '', import.meta.env.BASE_URL);
+      setSetupData({ name: '', username: '', email: '', phone: '', password: '', confirmPassword: '', bootstrapToken: '' });
       setUsername(registeredUser.username);
       setPassword('');
       setNotice('Account created. Please sign in with your username and password.');
 
     } catch (err) {
       if (err.code === 'USERNAME_EXISTS') {
-        setIsFirstTimeSetup(false);
-        setIsSignUp(false);
         setUsername(setupData.username.trim());
         setPassword('');
         setError(err.message || 'An account is already registered. Please sign in.');
@@ -151,8 +152,7 @@ const Login = ({ onLogin }) => {
       const users = await googleSheetsService.getUsers();
 
       if (users.length === 0) {
-        setError('No users found. Please set up the system.');
-        setIsFirstTimeSetup(true);
+        setError('No accounts found. Open the administrator setup page to create the first admin account.');
         return;
       }
       const normalizedUsername = username.trim().normalize('NFKC').toLowerCase();
@@ -202,22 +202,20 @@ const Login = ({ onLogin }) => {
   };
 
   // First Time Setup Form
-  if (isFirstTimeSetup || isSignUp) {
+  if (isAdminSetupRoute) {
     return (
       <div className="login-container">
         <div className="login-card setup-mode">
           <div className="login-header">
             <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Maan Water Service Logo" className="login-logo" />
             <h1>Maan Water Service Station</h1>
-            <p className="login-subtitle">{isFirstTimeSetup ? 'Initial System Setup' : 'Create Account'}</p>
+            <p className="login-subtitle">Administrator Setup</p>
           </div>
 
           <form onSubmit={handleSetupSubmit} className="login-form">
             <div className="setup-info">
-              <h3>{isFirstTimeSetup ? 'Create Administrator Account' : 'Create a User Account'}</h3>
-              <p>{isFirstTimeSetup
-                ? 'This first account will be the administrator account.'
-                : 'Choose a unique username. New accounts are created with service-provider access.'}</p>
+              <h3>Create Administrator Account</h3>
+              <p>Public sign-up is disabled. Use the one-time setup token configured in Google Apps Script.</p>
             </div>
 
             {error && (
@@ -225,6 +223,19 @@ const Login = ({ onLogin }) => {
                 ⚠️ {error}
               </div>
             )}
+
+            <div className="form-group">
+              <label htmlFor="bootstrapToken">One-time setup token *</label>
+              <input
+                id="bootstrapToken"
+                type="password"
+                value={setupData.bootstrapToken}
+                onChange={(e) => handleInputChange('bootstrapToken', e.target.value)}
+                required
+                disabled={isLoading}
+                autoComplete="off"
+              />
+            </div>
 
             <div className="form-group">
               <label htmlFor="setupName">Full Name *</label>
@@ -327,27 +338,28 @@ const Login = ({ onLogin }) => {
                   Creating Account...
                 </>
               ) : (
-                isFirstTimeSetup ? '🚀 Complete Setup' : 'Create Account'
+                'Create Administrator'
               )}
             </button>
 
-            {isFirstTimeSetup && <div className="security-tips">
+            <div className="security-tips">
               <h4>Security Recommendations:</h4>
               <ul>
                 <li>Use a unique password not used elsewhere</li>
                 <li>Include uppercase, lowercase, numbers, and symbols</li>
                 <li>Consider using a password manager</li>
-                <li>You can add more users after setup</li>
+                <li>Create manager and staff accounts from User Management after setup.</li>
               </ul>
-            </div>}
-            {!isFirstTimeSetup && (
-              <p className="auth-switch">
-                Already have an account?{' '}
-                <button type="button" onClick={() => { setIsSignUp(false); setError(''); }}>
-                  Sign in
-                </button>
-              </p>
-            )}
+            </div>
+            <p className="auth-switch">
+              <button type="button" onClick={() => {
+                setIsAdminSetupRoute(false);
+                window.history.replaceState({}, '', import.meta.env.BASE_URL);
+                setError('');
+              }}>
+                Return to sign in
+              </button>
+            </p>
           </form>
         </div>
       </div>
@@ -431,16 +443,9 @@ const Login = ({ onLogin }) => {
           </button>
         </form>
 
-        <p className="auth-switch">
-          Need an account?{' '}
-          <button type="button" onClick={() => { setIsSignUp(true); setError(''); setNotice(''); }}>
-            Sign up
-          </button>
-        </p>
-
         <div className="login-footer">
           <p>Need help? Contact support: support@maanwaterservice.com</p>
-          <p className="version-info">Version 1.0.0 | Secure Authentication Enabled</p>
+          <p className="version-info">Version 1.0.0 | Account Access</p>
           <p className="reset-info">
             <small>To reset system: Clear browser localStorage</small>
           </p>

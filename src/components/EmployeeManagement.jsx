@@ -38,17 +38,22 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
   useEffect(() => {
     loadUserAccounts();
     loadData();
-  }, []);
+  }, [isAdmin]);
 
-  const loadUserAccounts = () => {
-    const storedUsers = localStorage.getItem('maanWaterServiceUsers');
-    if (storedUsers) {
-      const users = JSON.parse(storedUsers);
-      // Filter out the current admin (if it's the initial setup admin)
-      const filteredUsers = users.filter(user =>
+  const loadUserAccounts = async () => {
+    try {
+      const users = isAdmin
+        ? await googleSheetsService.getUsers()
+        : JSON.parse(localStorage.getItem('maanWaterServiceUsers') || '[]');
+      setUserAccounts(users.filter(user =>
         !user.isInitialAdmin && user.username !== 'admin'
-      );
-      setUserAccounts(filteredUsers);
+      ));
+    } catch (error) {
+      console.error('Unable to refresh user accounts:', error);
+      const users = JSON.parse(localStorage.getItem('maanWaterServiceUsers') || '[]');
+      setUserAccounts(users.filter(user =>
+        !user.isInitialAdmin && user.username !== 'admin'
+      ));
     }
   };
 
@@ -198,8 +203,8 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
         return;
       }
 
-      if (newUser.password && newUser.password.length < 6) {
-        alert('Password must be at least 6 characters');
+      if (newUser.password && newUser.password.length < 8) {
+        alert('Password must be at least 8 characters');
         return;
       }
 
@@ -249,6 +254,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
               email: newUser.email,
               phone: newUser.phone,
               role: newUser.role,
+              permissions: getPermissionsByRole(newUser.role),
               isActive: newUser.isActive,
               lastUpdated: new Date().toISOString()
             };
@@ -550,7 +556,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
                   value={newUser.password}
                   onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
                   placeholder={editingUser ? "Leave blank to keep current" : "Enter password"}
-                  minLength="6"
+                  minLength="8"
                   required={!editingUser}
                 />
               </div>
