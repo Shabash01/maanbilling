@@ -531,7 +531,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
   };
 
   // User Form Component
-  const UserForm = () => (
+  const renderUserForm = () => (
     <div className="modal-overlay">
       <div className="user-form-modal">
         <div className="modal-header">
@@ -685,7 +685,7 @@ function EmployeeManagement({ employees, onEmployeesUpdate, currentUser }) {
         </button>
       </div>
 
-      {showUserForm && <UserForm />}
+      {showUserForm && renderUserForm()}
 
       {activePage === 'users' && (
         <div className="user-management-page">
