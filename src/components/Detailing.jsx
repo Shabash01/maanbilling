@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { getAllVehicleTypes, getSubtypesByVehicleType } from "../config/vehicleTypes";
 import { SERVICES } from "../config/services";
 import { PRICING } from "../config/pricing";
@@ -6,16 +6,19 @@ import "./Detailing.css";
 import UpdateVehicleTypes from "./UpdateVehicleTypes";
 import CompanyDetails from "./CompanyDetails";
 import CustomDropdown from "./CustomDropdown";
+import googleSheetsService from "../services/googleSheetsService";
 
 // Local storage key for storing updated pricing and services
 const LOCAL_STORAGE_KEY = "maanWaterServicePricing";
 
-export default function Detailing({ canAccessCompanyDetails = true }) {
+export default function Detailing({ onNavigate, canAccessCompanyDetails = true, currentUser }) {
   const allVehicleTypes = getAllVehicleTypes();
   const [vehicleTypeId, setVehicleTypeId] = useState("");
   const [selectedSubType, setSelectedSubType] = useState("");
   const [availableSubTypes, setAvailableSubTypes] = useState([]);
   const [serviceRows, setServiceRows] = useState([]);
+  const [, setVehicleSettingsRevision] = useState(0);
+  const initialServiceRowsRef = useRef([]);
   const [errors, setErrors] = useState({});
   const [activeTab, setActiveTab] = useState(() => {
     // Load active tab from localStorage or default to "manage"
@@ -23,10 +26,16 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   });
   const [focusedInput, setFocusedInput] = useState(null);
 
+  useEffect(() => {
+    const refreshVehicleTypes = () => setVehicleSettingsRevision(revision => revision + 1);
+    window.addEventListener('maanVehicleSettingsUpdated', refreshVehicleTypes);
+    return () => window.removeEventListener('maanVehicleSettingsUpdated', refreshVehicleTypes);
+  }, []);
+
   // Save active tab to localStorage whenever it changes
   useEffect(() => {
     localStorage.setItem('detailingActiveTab', activeTab);
-    
+
     // Also save to detailed state for better persistence
     const detailingState = {
       activeTab,
@@ -73,7 +82,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   // Enhanced number input handler with better validation
   const handleNumberInput = (id, field) => (e) => {
     const value = e.target.value;
-    
+
     // Allow empty input, numbers, and decimal points
     if (value === '' || /^-?\d*\.?\d*$/.test(value)) {
       updateRow(id, field, value);
@@ -85,7 +94,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
     setFocusedInput(`${id}_${field}`);
     const currentRow = serviceRows.find(row => row.id === id);
     const currentValue = currentRow ? currentRow[field] : '';
-    
+
     // If the current value is 0, clear the input for fresh typing
     if (currentValue === 0 || currentValue === '0') {
       updateRow(id, field, '');
@@ -96,7 +105,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   const handleInputBlur = (id, field) => (e) => {
     setFocusedInput(null);
     const value = e.target.value;
-    
+
     // If empty, set to 0, otherwise parse the value
     if (value === '' || value === '-') {
       updateRow(id, field, 0);
@@ -125,30 +134,54 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
       return;
     }
 
-    const savedData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
-    
-    // Create a unique key for vehicle type + subtype combination
-    const storageKey = selectedSubType ? `${vehicleTypeId}_${selectedSubType}` : vehicleTypeId;
-    const savedServices = savedData[storageKey] || [];
+    const loadServiceRows = () => {
+      const savedData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '{}');
+      const storageKey = selectedSubType ? `${vehicleTypeId}_${selectedSubType}` : vehicleTypeId;
+      const savedServices = savedData[storageKey] || [];
+      const selectedSubtype = availableSubTypes.find(subtype => subtype.id === selectedSubType);
+      const standardServices = selectedSubType
+        ? (selectedSubtype?.services || []).map(service => {
+          const savedService = savedServices.find(row => row.serviceId === service.id);
+          return savedService ? {
+            ...service,
+            ...savedService,
+            isDefault: true,
+            serviceId: service.id,
+            serviceName: savedService.serviceName || service.name
+          } : {
+            id: `base_${selectedSubType}_${service.id}`,
+            serviceId: service.id,
+            serviceName: service.name,
+            description: service.description || '',
+            price: service.price ?? '',
+            effectiveFrom: '',
+            isDefault: true
+          };
+        })
+        : Object.values(SERVICES).map(service => {
+        const savedService = savedServices.find(row => row.serviceId === service.id);
+        return savedService ? { ...savedService, isDefault: true } : {
+          id: `base_${vehicleTypeId}_${service.id}`,
+          serviceId: service.id,
+          serviceName: service.name,
+          description: service.description,
+          price: PRICING[vehicleTypeId]?.[service.id] ?? '',
+          effectiveFrom: '',
+          isDefault: true
+        };
+      });
+      const standardIds = new Set(standardServices.map(service => service.serviceId));
+      const customServices = savedServices.filter(service => !standardIds.has(service.serviceId));
+      const rows = [...standardServices, ...customServices];
+      setServiceRows(rows);
+      initialServiceRowsRef.current = rows.map(row => ({ ...row }));
+      setErrors({});
+    };
 
-    if (savedServices.length > 0) {
-      setServiceRows(savedServices);
-    } else {
-      setServiceRows([]);
-    }
-    
-    setErrors({});
-  }, [vehicleTypeId, selectedSubType]);
-
-  // Update localStorage with the modified service list
-  useEffect(() => {
-    if (!vehicleTypeId) return;
-    
-    const storageKey = selectedSubType ? `${vehicleTypeId}_${selectedSubType}` : vehicleTypeId;
-    const allData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || {};
-    allData[storageKey] = serviceRows;
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allData));
-  }, [serviceRows, vehicleTypeId, selectedSubType]);
+    loadServiceRows();
+    window.addEventListener('maanPricingUpdated', loadServiceRows);
+    return () => window.removeEventListener('maanPricingUpdated', loadServiceRows);
+  }, [vehicleTypeId, selectedSubType, availableSubTypes]);
 
   // Redirect service providers away from company details tab
   useEffect(() => {
@@ -160,7 +193,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   // Enhanced tab change handler with persistence
   const handleTabChange = (tabName) => {
     setActiveTab(tabName);
-    
+
     // Save tab-specific state
     const tabState = {
       tab: tabName,
@@ -175,12 +208,14 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   const addRow = () => {
     setServiceRows((rows) => [
       ...rows,
-      { 
-        id: `new_${Date.now()}`, 
+      {
+        id: `new_${Date.now()}`,
         serviceId: `custom_${Date.now()}`,
-        serviceName: "", 
-        description: "", 
-        price: "" 
+        serviceName: "",
+        description: "",
+        price: "",
+        effectiveFrom: new Date().toISOString().slice(0, 10),
+        isCustom: true
       },
     ]);
   };
@@ -208,12 +243,12 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   const validateRows = () => {
     let isValid = true;
     const newErrors = {};
-    
+
     if (serviceRows.length === 0) {
       alert("Please add at least one service with name and price before saving.");
       return false;
     }
-    
+
     serviceRows.forEach((row) => {
       const rowErrors = {};
       if (!row.serviceName || row.serviceName.trim() === "") {
@@ -236,10 +271,10 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   // Handle vehicle type change with validation using custom dropdown
   const handleVehicleTypeChange = (selectedTypeId) => {
     if (vehicleTypeId && serviceRows.length > 0) {
-      const hasUnsavedChanges = serviceRows.some(row => 
+      const hasUnsavedChanges = serviceRows.some(row =>
         !row.serviceName || !row.price || row.serviceName.trim() === "" || row.price === ""
       );
-      
+
       if (hasUnsavedChanges) {
         const confirmChange = window.confirm(
           "You have unsaved service changes. Are you sure you want to change vehicle type? All unsaved changes will be lost."
@@ -249,17 +284,17 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
         }
       }
     }
-    
+
     setVehicleTypeId(selectedTypeId);
   };
 
   // Handle subtype change
   const handleSubTypeChange = (subTypeId) => {
     if (selectedSubType && serviceRows.length > 0) {
-      const hasUnsavedChanges = serviceRows.some(row => 
+      const hasUnsavedChanges = serviceRows.some(row =>
         !row.serviceName || !row.price || row.serviceName.trim() === "" || row.price === ""
       );
-      
+
       if (hasUnsavedChanges) {
         const confirmChange = window.confirm(
           "You have unsaved service changes. Are you sure you want to change sub-type? All unsaved changes will be lost."
@@ -269,12 +304,12 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
         }
       }
     }
-    
+
     setSelectedSubType(subTypeId);
   };
 
   // Handle save with enhanced validation
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!vehicleTypeId) {
       alert("Please select a vehicle type first.");
       return;
@@ -286,7 +321,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
     }
 
     if (validateRows()) {
-      const incompleteServices = serviceRows.filter(row => 
+      const incompleteServices = serviceRows.filter(row =>
         !row.serviceName.trim() || !row.price || row.price === ""
       );
 
@@ -295,7 +330,169 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
         return;
       }
 
-      alert("Services saved successfully!");
+      const storageKey = selectedSubType ? `${vehicleTypeId}_${selectedSubType}` : vehicleTypeId;
+      const allData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '{}');
+      const updatedRows = serviceRows.map(row => ({
+        ...row,
+        price: Number(row.price)
+      }));
+      const previousRows = initialServiceRowsRef.current;
+      const effectiveFrom = new Date().toISOString().slice(0, 10);
+      let history;
+      try {
+        history = await googleSheetsService.getBillingEvaluation();
+      } catch (error) {
+        console.error('Unable to load billing evaluation history:', error);
+        alert(error.message || 'Unable to load billing history. Update the Apps Script deployment and try again.');
+        return;
+      }
+      const activeHistory = history.filter(record =>
+        record.vehicleTypeId === vehicleTypeId &&
+        (record.subtypeId || '') === (selectedSubType || '') &&
+        !record.effectiveTo
+      );
+      const invalidPeriod = updatedRows.find(row => {
+        const previousRow = previousRows.find(item => item.serviceId === row.serviceId);
+        const activeRecord = activeHistory.find(item => item.serviceId === row.serviceId);
+        return previousRow &&
+          Number(previousRow.price) !== Number(row.price) &&
+          activeRecord?.effectiveFrom &&
+          (row.effectiveFrom || effectiveFrom) < activeRecord.effectiveFrom;
+      });
+      if (invalidPeriod) {
+        alert(`The effective date for "${invalidPeriod.serviceName}" cannot be earlier than its current billing period.`);
+        return;
+      }
+      const changes = [];
+      const actor = currentUser?.name || currentUser?.role || 'Manager';
+      const vehicleTypeName = allVehicleTypes.find(type => type.id === vehicleTypeId)?.name || vehicleTypeId;
+      const subtypeName = availableSubTypes.find(type => type.id === selectedSubType)?.name || '';
+      const recordFor = (row, record) => ({
+        id: `billing_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        vehicleTypeId,
+        vehicleTypeName,
+        subtypeId: selectedSubType || '',
+        subtypeName,
+        serviceId: row.serviceId,
+        serviceName: row.serviceName,
+        description: row.description || '',
+        changedBy: actor,
+        changedAt: new Date().toISOString(),
+        ...record
+      });
+
+      updatedRows.forEach(row => {
+        const previousRow = previousRows.find(item => item.serviceId === row.serviceId);
+        const activeRecord = activeHistory.find(item => item.serviceId === row.serviceId);
+        const rowEffectiveFrom = row.effectiveFrom || effectiveFrom;
+        if (!previousRow) {
+          changes.push(recordFor(row, {
+            action: 'service_added',
+            previousPrice: null,
+            newPrice: Number(row.price),
+            effectiveFrom: rowEffectiveFrom,
+            effectiveTo: null,
+          }));
+          return;
+        }
+
+        const priceChanged = Number(previousRow.price) !== Number(row.price);
+        if (priceChanged) {
+          const previousPrice = activeRecord ? Number(activeRecord.newPrice) : Number(previousRow.price);
+          if (activeRecord) {
+            activeRecord.effectiveTo = rowEffectiveFrom;
+          } else if (!history.some(record =>
+            record.vehicleTypeId === vehicleTypeId &&
+            (record.subtypeId || '') === (selectedSubType || '') &&
+            record.serviceId === row.serviceId
+          )) {
+            changes.push(recordFor(previousRow, {
+              action: 'price_baseline',
+              previousPrice: null,
+              newPrice: Number(previousRow.price),
+              effectiveFrom: previousRow.effectiveFrom || '',
+              effectiveTo: rowEffectiveFrom,
+              changedBy: 'Historical baseline'
+            }));
+          }
+          changes.push(recordFor(row, {
+            action: 'price_updated',
+            previousPrice,
+            newPrice: Number(row.price),
+            effectiveFrom: rowEffectiveFrom,
+            effectiveTo: null,
+          }));
+          return;
+        }
+
+        const hasServiceHistory = history.some(record =>
+          record.vehicleTypeId === vehicleTypeId &&
+          (record.subtypeId || '') === (selectedSubType || '') &&
+          record.serviceId === row.serviceId
+        );
+        if (!activeRecord && row.effectiveFrom && !hasServiceHistory) {
+          changes.push(recordFor(row, {
+            action: 'price_baseline',
+            previousPrice: null,
+            newPrice: Number(row.price),
+            effectiveFrom: row.effectiveFrom,
+            effectiveTo: null,
+            changedBy: actor
+          }));
+        }
+
+        if (activeRecord && row.effectiveFrom && activeRecord.effectiveFrom !== row.effectiveFrom) {
+          activeRecord.effectiveFrom = row.effectiveFrom;
+        }
+
+        if (previousRow.serviceName !== row.serviceName || previousRow.description !== row.description) {
+          changes.push(recordFor(row, {
+            action: 'service_details_updated',
+            previousServiceName: previousRow.serviceName,
+            previousDescription: previousRow.description || '',
+            previousPrice: Number(previousRow.price),
+            newPrice: Number(row.price),
+            effectiveFrom: rowEffectiveFrom,
+            effectiveTo: rowEffectiveFrom
+          }));
+        }
+      });
+
+      previousRows.forEach(row => {
+        if (!updatedRows.some(item => item.serviceId === row.serviceId)) {
+          const activeRecord = activeHistory.find(item => item.serviceId === row.serviceId);
+          if (activeRecord) activeRecord.effectiveTo = effectiveFrom;
+          changes.push(recordFor(row, {
+            action: 'service_removed',
+            previousPrice: activeRecord ? Number(activeRecord.newPrice) : Number(row.price),
+            newPrice: null,
+            effectiveFrom: row.effectiveFrom || effectiveFrom,
+            effectiveTo: effectiveFrom,
+          }));
+        }
+      });
+
+      try {
+        if (changes.length) {
+          await googleSheetsService.saveBillingEvaluation([...history, ...changes]);
+        }
+        allData[storageKey] = updatedRows;
+        const saveResult = await googleSheetsService.savePricing(allData);
+        if (!saveResult.success) {
+          throw new Error(saveResult.error || 'Unable to save service charges.');
+        }
+        initialServiceRowsRef.current = updatedRows.map(row => ({ ...row }));
+        alert("Services saved and billing changes recorded.");
+      } catch (error) {
+        console.error('Unable to save service pricing and history:', error);
+        alert(error.message || 'Unable to save service charges. Please try again.');
+        return;
+      }
+
+      const hasDraft = localStorage.getItem('maanWaterBillingDraft');
+      if (hasDraft && onNavigate && window.confirm('Would you like to return to your draft invoice now?')) {
+        onNavigate('service');
+      }
     } else {
       alert("Please complete all required fields properly before saving.");
     }
@@ -305,12 +502,12 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
   const getCurrentSelectionName = () => {
     const vehicleType = allVehicleTypes.find(vt => vt.id === vehicleTypeId);
     if (!vehicleType) return "";
-    
+
     if (selectedSubType) {
       const subType = availableSubTypes.find(st => st.id === selectedSubType);
       return `${vehicleType.name} - ${subType?.name || selectedSubType}`;
     }
-    
+
     return vehicleType.name;
   };
 
@@ -324,20 +521,42 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
 
   return (
     <div className="detailing-container">
-      <h2>🚗 Detailing Management</h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h2>🚗 Detailing Management</h2>
+        {localStorage.getItem('maanWaterBillingDraft') && (
+          <button
+            onClick={() => onNavigate('billing')}
+            className="return-to-billing-btn"
+            style={{
+              padding: '8px 16px',
+              background: 'rgba(40, 167, 69, 0.2)',
+              border: '1px solid #28a745',
+              color: '#28a745',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            ⬅️ Return to Draft Invoice
+          </button>
+        )}
+      </div>
 
-      {/* Auto-save indicator */}
-      <div className="auto-save-indicator" style={{ 
-        marginBottom: '15px', 
-        padding: '8px 12px', 
-        background: 'rgba(102, 126, 234, 0.2)', 
-        borderRadius: '4px', 
+      {/* Save indicator */}
+      <div className="auto-save-indicator" style={{
+        marginBottom: '15px',
+        padding: '8px 12px',
+        background: 'rgba(102, 126, 234, 0.2)',
+        borderRadius: '4px',
         fontSize: '12px',
         color: 'rgba(255, 255, 255, 0.9)',
         border: '1px solid rgba(102, 126, 234, 0.4)'
       }}>
-        <span className="auto-save-badge">💾 Auto-saving</span>
-        <small> Tab selection and form state preserved on refresh</small>
+        <span className="auto-save-badge">💾 Save to apply</span>
+        <small> Service prices and their billing history are saved together when you click Save Services.</small>
       </div>
 
       {/* Tab Navigation */}
@@ -368,7 +587,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
       {activeTab === "manage" && (
         <div className="manage-services-tab">
           <h3>Manage Vehicle Services</h3>
-          
+
           {/* Service Management Section */}
           <div className="service-management-section">
             <div className="detailing-form-grid">
@@ -404,8 +623,8 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
 
               <div className="form-group">
                 <label>Actions</label>
-                <button 
-                  onClick={addRow} 
+                <button
+                  onClick={addRow}
                   disabled={!vehicleTypeId}
                   className="add-service-btn"
                 >
@@ -437,9 +656,10 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
                 <table className="detailing-table">
                   <thead>
                     <tr>
-                      <th style={{ width: "35%" }}>Service Name *</th>
-                      <th style={{ width: "35%" }}>Description</th>
-                      <th style={{ width: "20%" }}>Price (₹) *</th>
+                      <th style={{ width: "28%" }}>Service Name *</th>
+                      <th style={{ width: "28%" }}>Description</th>
+                      <th style={{ width: "16%" }}>Price (₹) *</th>
+                      <th style={{ width: "18%" }}>Rate Effective From</th>
                       <th style={{ width: "10%" }}>Action</th>
                     </tr>
                   </thead>
@@ -490,12 +710,21 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
                           )}
                         </td>
                         <td>
+                          <input
+                            type="date"
+                            value={row.effectiveFrom || ''}
+                            onChange={(e) => updateRow(row.id, "effectiveFrom", e.target.value)}
+                            aria-label={`Effective date for ${row.serviceName || 'service'}`}
+                          />
+                        </td>
+                        <td>
                           <button
                             onClick={() => deleteRow(row.id)}
                             className="delete-btn"
-                            title="Delete Service Row"
+                            disabled={row.isDefault}
+                            title={row.isDefault ? "Standard services cannot be removed" : "Delete Service Row"}
                           >
-                            Delete
+                            {row.isDefault ? "Standard" : "Delete"}
                           </button>
                         </td>
                       </tr>
@@ -503,7 +732,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
                   </tbody>
                   <tfoot>
                     <tr>
-                      <td colSpan="2" style={{ textAlign: 'right', fontWeight: '600', padding: '12px' }}>
+                      <td colSpan="3" style={{ textAlign: 'right', fontWeight: '600', padding: '12px' }}>
                         Total Services:
                       </td>
                       <td style={{ fontWeight: '600', padding: '12px' }}>
@@ -572,7 +801,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
       {/* Company Details Tab - Only show if user has access */}
       {activeTab === "companies" && canAccessCompanyDetails && (
         <div className="company-details-tab">
-          <CompanyDetails />
+          <CompanyDetails onNavigate={onNavigate} />
         </div>
       )}
 
@@ -583,7 +812,7 @@ export default function Detailing({ canAccessCompanyDetails = true }) {
             <span className="access-denied-icon">🚫</span>
             <h2>Access Denied</h2>
             <p>You don't have permission to access the Company Details section.</p>
-            <button 
+            <button
               className="access-denied-btn"
               onClick={() => handleTabChange("manage")}
             >

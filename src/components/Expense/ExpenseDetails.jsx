@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import TodaysExpense from './TodaysExpense';
 import MonthlyExpense from './MonthlyExpense';
 import CustomizeHistory from './CustomizeHistory';
+import googleSheetsService from '../../services/googleSheetsService';
 import './ExpenseDetails.css';
 
 const ExpenseDetails = () => {
@@ -175,6 +176,7 @@ const ExpenseDetails = () => {
     if (isLoaded) {
       localStorage.setItem('monthlyExpenses', JSON.stringify(monthlyExpenses));
       console.log('Monthly expenses saved to localStorage:', monthlyExpenses);
+      monthlyExpenses.forEach(expense => googleSheetsService.saveExpense(expense, 'monthly'));
       
       // Auto-save monthly expenses to history when they change
       if (monthlyExpenses.length > 0) {
@@ -188,6 +190,7 @@ const ExpenseDetails = () => {
     if (isLoaded) {
       localStorage.setItem('todayExpenses', JSON.stringify(todayExpenses));
       console.log('Today expenses saved to localStorage:', todayExpenses);
+      todayExpenses.forEach(expense => googleSheetsService.saveExpense(expense, 'daily'));
       
       // Auto-save today's expenses to history when they change
       if (todayExpenses.length > 0) {
@@ -200,6 +203,7 @@ const ExpenseDetails = () => {
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem('expenseHistory', JSON.stringify(expenseHistory));
+      googleSheetsService.saveExpenseHistory(expenseHistory);
       console.log('History saved to localStorage:', expenseHistory);
     }
   }, [expenseHistory, isLoaded]);

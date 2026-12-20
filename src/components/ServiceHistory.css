@@ -29,7 +29,7 @@
 }
 
 .stat-card {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(210, 211, 216, 0.219) 0%, rgba(118, 75, 162, 0.104) 100%);
   color: white;
   padding: 25px 20px;
   border-radius: 12px;
@@ -556,4 +556,73 @@
     width: 100%;
     justify-content: flex-start;
   }
+}
+
+/* Add this to the modal styles section in InvoiceDisplay.css */
+
+.close-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-size: 1.8em;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff !important;
+}
+
+/* Add this to the preview button section */
+.preview-btn {
+  margin-top: 15px;
+  padding: 10px 15px;
+  background: rgba(52, 152, 219, 0.3) !important;
+  border: 1px solid rgba(52, 152, 219, 0.5);
+  border-radius: 6px;
+  color: white !important;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: all 0.3s;
+  width: 100%;
+}
+
+.preview-btn:hover {
+  background: rgba(52, 152, 219, 0.5) !important;
+}
+
+/* Add feature list styling */
+.feature-list {
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+}
+
+.feature-list p {
+  margin: 5px 0;
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.9em;
+}
+
+/* Make sure the modal is positioned absolutely for dragging */
+.send-invoice-modal {
+  position: center;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* When dragging, override the transform */
+.send-invoice-modal[dragging="true"] {
+  transform: none;
 }

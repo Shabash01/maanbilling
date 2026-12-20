@@ -28,11 +28,11 @@ export const getImagePath = (basePath, extensions = ['webp', 'jpg', 'jpeg', 'png
 
 // Default employee images (you can add these to your public folder)
 const DEFAULT_EMPLOYEE_IMAGES = {
-  'emp1': ['/employees/emp1.jpg', '/employees/emp1.png'],
-  'emp2': ['/employees/emp2.jpg', '/employees/emp2.png'],
-  'emp3': ['/employees/emp3.jpg', '/employees/emp3.png'],
-  'emp4': ['/employees/emp4.jpg', '/employees/emp4.png'],
-  'emp5': ['/employees/emp5.jpg', '/employees/emp5.png']
+  'emp1': ['employees/emp1.webp', 'employees/emp1.jpg', 'employees/emp1.png'],
+  'emp2': ['employees/emp2.webp', 'employees/emp2.jpg', 'employees/emp2.png'],
+  'emp3': ['employees/emp3.webp', 'employees/emp3.jpg', 'employees/emp3.png'],
+  'emp4': ['employees/emp4.webp', 'employees/emp4.jpg', 'employees/emp4.png'],
+  'emp5': ['employees/emp5.webp', 'employees/emp5.jpg', 'employees/emp5.png']
 };
 
 /**
@@ -48,12 +48,12 @@ export const getAllImagePaths = (basePath) => {
   
   // If it's an employee ID like 'emp1', get default images
   if (basePath in DEFAULT_EMPLOYEE_IMAGES) {
-    return DEFAULT_EMPLOYEE_IMAGES[basePath];
+    return DEFAULT_EMPLOYEE_IMAGES[basePath].map(path => `${import.meta.env.BASE_URL}${path}`);
   }
   
   // If it's a path like '/employees/emp1', try different extensions
-  const extensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
-  return extensions.map(ext => `${basePath}${ext}`);
+  const extensions = ['.webp', '.jpg', '.jpeg', '.png', '.gif'];
+  return extensions.map(ext => `${import.meta.env.BASE_URL}${basePath.replace(/^\/+/, '')}${ext}`);
 };
 
 /**

@@ -38,7 +38,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  color: #495057;
+  color: #ffffff;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -48,14 +48,14 @@
 
 .section-tab:hover {
   background: rgba(255, 255, 255, 0.05) !important;
-  color: #667eea;
+  color: #ffffff;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .section-tab.active {
   background: rgba(255, 255, 255, 0.05) !important;
-  color: #667eea;
+  color: #ffffff;
   box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 

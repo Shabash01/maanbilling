@@ -44,23 +44,27 @@
 
 .employee-nav {
   display: flex;
-  gap: 10px;
-  margin-bottom: 30px;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  gap: 15px;
+  margin-bottom: 40px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   justify-content: center;
 }
 
 .employee-nav button {
-  padding: 15px 30px;
+  padding: 12px 24px;
   border: none;
   background: transparent;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s;
-  color: rgba(255, 255, 255, 0.7);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
 }
 
 .employee-nav button:hover {
@@ -70,8 +74,8 @@
 
 .employee-nav button.active {
   color: #ffffff;
-  border-bottom-color: #667eea;
-  background: rgba(255, 255, 255, 0.15);
+  background: #667eea;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
 /* FIXED: Prevent zoom/scroll behavior and improve input styling */
@@ -666,20 +670,22 @@
 }
 
 .employee-salary-card {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(15px);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  padding: 20px;
-  transition: all 0.3s;
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
   box-sizing: border-box;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .employee-salary-card:hover {
-  border-color: #667eea;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-  transform: translateY(-2px);
+  border-color: rgba(102, 126, 234, 0.5);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  transform: translateY(-5px);
 }
 
 .employee-header {
@@ -1332,5 +1338,529 @@
     width: 50px;
     height: 50px;
     font-size: 1.2rem;
+  }
+}
+
+/* User Management Styles - FIXED VERSION */
+.user-management-page {
+  padding: 20px;
+  background: #ffffff;
+  /* Ensure white background */
+}
+
+.page-header-with-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  background: #ffffff;
+  /* White background */
+}
+
+.create-user-btn {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+
+.create-user-btn:hover {
+  background: linear-gradient(135deg, #27ae60, #1e8449);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+}
+
+.admin-only-warning {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  color: #856404;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.no-users-message {
+  text-align: center;
+  padding: 40px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin: 20px 0;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.no-users-message p {
+  margin-bottom: 20px;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.create-first-user-btn {
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-first-user-btn:hover {
+  background: #2980b9;
+}
+
+.users-table-container {
+  overflow-x: auto;
+  margin-bottom: 30px;
+  background: #ffffff;
+  /* White background */
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  color: #333333;
+  /* Fixed text color */
+}
+
+.users-table th {
+  background: #3498db;
+  color: white;
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.users-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.users-table tr:hover {
+  background: #f8f9fa;
+}
+
+.users-table tr.user-inactive {
+  background: #f8f9fa;
+  opacity: 0.7;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.users-table tr.user-inactive:hover {
+  background: #e9ecef;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.role-administrator {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.role-service-provider {
+  background: #e8f5e9;
+  color: #388e3c;
+}
+
+.role-manager {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.status-badge.active {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-badge.inactive {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-btn,
+.block-btn,
+.activate-btn,
+.delete-btn {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.edit-btn {
+  background: #ffeb3b;
+  color: #333;
+}
+
+.edit-btn:hover {
+  background: #fdd835;
+}
+
+.block-btn {
+  background: #ff9800;
+  color: white;
+}
+
+.block-btn:hover {
+  background: #f57c00;
+}
+
+.activate-btn {
+  background: #4caf50;
+  color: white;
+}
+
+.activate-btn:hover {
+  background: #388e3c;
+}
+
+.delete-btn {
+  background: #f44336;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #d32f2f;
+}
+
+.no-permission {
+  color: #95a5a6;
+  font-size: 0.85rem;
+}
+
+/* Modal Styles - FIXED VERSION */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.user-form-modal {
+  background: white;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #eee;
+  background: #ffffff;
+  /* White background */
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  /* Dark text color */
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #7f8c8d;
+}
+
+.close-btn:hover {
+  color: #e74c3c;
+}
+
+.user-form {
+  padding: 20px;
+  background: #ffffff;
+  /* White background */
+}
+
+.user-form .form-group {
+  margin-bottom: 20px;
+}
+
+.user-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #34495e;
+  /* Dark text color */
+}
+
+.user-form input,
+.user-form select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  background: #ffffff;
+  /* White background */
+  color: #333333;
+  /* Black text color */
+}
+
+.user-form input::placeholder {
+  color: #95a5a6;
+  /* Light placeholder color */
+}
+
+.user-form input:focus,
+.user-form select:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  background: #ffffff;
+  /* Ensure white background on focus */
+  color: #333333;
+  /* Ensure black text on focus */
+}
+
+/* Fix for text visibility in inputs */
+.user-form input[type="text"],
+.user-form input[type="password"],
+.user-form input[type="email"],
+.user-form input[type="tel"] {
+  color: #333333 !important;
+  /* Force black text */
+  background: #ffffff !important;
+  /* Force white background */
+}
+
+.user-form input[type="text"]:focus,
+.user-form input[type="password"]:focus,
+.user-form input[type="email"]:focus,
+.user-form input[type="tel"]:focus {
+  color: #333333 !important;
+  /* Force black text on focus */
+  background: #ffffff !important;
+  /* Force white background on focus */
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: normal;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: auto;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+  background: #ffffff;
+  /* White background */
+}
+
+.cancel-btn {
+  padding: 10px 20px;
+  background: #95a5a6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cancel-btn:hover {
+  background: #7f8c8d;
+}
+
+.save-btn {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.save-btn:hover {
+  background: linear-gradient(135deg, #27ae60, #1e8449);
+}
+
+/* User Management Info */
+.user-management-info {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-top: 30px;
+  color: #333333;
+  /* Fixed text color */
+}
+
+.user-management-info h4 {
+  margin-top: 0;
+  color: #2c3e50;
+}
+
+.user-management-info ul {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.user-management-info li {
+  margin-bottom: 8px;
+  color: #5d6d7e;
+}
+
+.user-management-info .note {
+  font-size: 0.9rem;
+  color: #7f8c8d;
+  font-style: italic;
+  margin-top: 15px;
+}
+
+/* Fix for existing EmployeeManagement styles that might be causing issues */
+.employee-management {
+  background: #ffffff;
+  /* Ensure white background */
+  color: #333333;
+  /* Ensure black text */
+}
+
+.employee-management h2 {
+  color: #2c3e50;
+  /* Dark text color */
+}
+
+.today-pay-page,
+.earning-history-page,
+.manage-profiles-page {
+  background: #ffffff;
+  /* Ensure white background */
+  color: #333333;
+  /* Ensure black text */
+}
+
+/* Ensure all inputs have proper styling */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+select,
+textarea {
+  background: #ffffff !important;
+  color: #333333 !important;
+  border: 2px solid #e0e0e0 !important;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  background: #ffffff !important;
+  color: #333333 !important;
+  border-color: #3498db !important;
+}
+
+/* Fix for salary input in today's pay */
+.salary-input-fixed {
+  background: #ffffff !important;
+  color: #333333 !important;
+  border: 2px solid #e0e0e0 !important;
+}
+
+.salary-input-fixed:focus {
+  background: #ffffff !important;
+  color: #333333 !important;
+  border-color: #3498db !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .page-header-with-actions {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .create-user-btn {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .users-table {
+    font-size: 0.9rem;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .user-form-modal {
+    width: 95%;
+    margin: 10px;
   }
 }

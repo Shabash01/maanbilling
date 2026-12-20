@@ -42,19 +42,19 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
-  color: #495057;
+  color: #ffffff;
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
   border-radius: 8px 8px 0 0;
 }
 
 .chart-tab-btn:hover {
-  color: #667eea;
+  color: #ffffff;
   background: #4876a5;
 }
 
 .chart-tab-btn.active {
-  color: #667eea;
+  color: #ffffff;
   border-bottom-color: #667eea;
   background: rgba(255, 255, 255, 0.05) !important;
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import googleSheetsService from '../../services/googleSheetsService';
 import './BillingPage.css';
 
 // Custom Dropdown Component
@@ -26,7 +27,7 @@ const CustomDropdown = ({ options, value, onChange, placeholder, disabled = fals
 
   return (
     <div className={`custom-dropdown ${isOpen ? 'open' : ''} ${disabled ? 'disabled' : ''}`} ref={dropdownRef}>
-      <div 
+      <div
         className="dropdown-header"
         onClick={() => !disabled && setIsOpen(!isOpen)}
       >
@@ -35,7 +36,7 @@ const CustomDropdown = ({ options, value, onChange, placeholder, disabled = fals
         </span>
         <span className="dropdown-arrow">▼</span>
       </div>
-      
+
       {isOpen && (
         <div className="dropdown-list">
           {options.map(option => (
@@ -68,6 +69,7 @@ function BillingPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [activeTab, setActiveTab] = useState('held'); // 'held' or 'collected'
+  const [loadError, setLoadError] = useState('');
 
   // Status options for dropdown
   const statusOptions = [
@@ -86,18 +88,14 @@ function BillingPage() {
     filterInvoices();
   }, [heldInvoices, searchTerm, statusFilter]);
 
-  const loadInvoices = () => {
+  const loadInvoices = async () => {
     try {
-      // Load only company invoices for held bills
-      const savedInvoices = localStorage.getItem('heldInvoices');
-      if (savedInvoices) {
-        const allInvoices = JSON.parse(savedInvoices);
-        // Filter only invoices with company
-        const companyInvoices = allInvoices.filter(invoice => 
-          invoice.customer && invoice.customer.company && invoice.customer.company.name
-        );
-        setHeldInvoices(companyInvoices);
-      }
+      const allInvoices = await googleSheetsService.getHeldInvoices();
+      const companyInvoices = allInvoices.filter(invoice =>
+        invoice.customer && invoice.customer.company && invoice.customer.company.name
+      );
+      setHeldInvoices(companyInvoices);
+      setLoadError('');
 
       // Load collected invoices
       const savedCollected = localStorage.getItem('collectedInvoices');
@@ -106,6 +104,11 @@ function BillingPage() {
       }
     } catch (error) {
       console.error('Error loading invoices:', error);
+      const localHeldInvoices = JSON.parse(localStorage.getItem('heldInvoices') || '[]');
+      setHeldInvoices(localHeldInvoices.filter(invoice =>
+        invoice.customer && invoice.customer.company && invoice.customer.company.name
+      ));
+      setLoadError(error.message || 'Unable to load invoices from Google Sheets.');
     }
   };
 
@@ -114,7 +117,7 @@ function BillingPage() {
 
     // Apply search filter
     if (searchTerm) {
-      filtered = filtered.filter(invoice => 
+      filtered = filtered.filter(invoice =>
         invoice.customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (invoice.customer.company && invoice.customer.company.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
         invoice.id.toString().includes(searchTerm)
@@ -143,12 +146,12 @@ function BillingPage() {
       alert('Please select invoices to collect payment');
       return;
     }
-    
+
     // Collect payment for all selected invoices
     selectedInvoices.forEach(invoice => {
       handleCollectPayment(invoice);
     });
-    
+
     const totalAmount = selectedInvoices.reduce((sum, inv) => sum + inv.total, 0);
     alert(`✅ Payment collected for ${selectedInvoices.length} invoices\n\nTotal Amount: ₹${totalAmount.toFixed(2)}`);
     setSelectedInvoices([]);
@@ -159,11 +162,11 @@ function BillingPage() {
       alert('Please select invoices to download');
       return;
     }
-    
+
     selectedInvoices.forEach(invoice => {
       handleDownloadPDF(invoice);
     });
-    
+
     setTimeout(() => {
       alert(`📄 Downloaded ${selectedInvoices.length} invoices as PDF`);
     }, 1000);
@@ -206,23 +209,32 @@ function BillingPage() {
     setHeldInvoices(updatedHeldInvoices);
     localStorage.setItem('heldInvoices', JSON.stringify(updatedHeldInvoices));
 
+    // Sync held invoices update
+    googleSheetsService.saveHeldInvoices(updatedHeldInvoices);
+
     // Add to collected invoices
     const updatedCollectedInvoices = [...collectedInvoices, collectedInvoice];
     setCollectedInvoices(updatedCollectedInvoices);
     localStorage.setItem('collectedInvoices', JSON.stringify(updatedCollectedInvoices));
 
+    // Sync collected invoices update
+    googleSheetsService.saveCollectedInvoices(updatedCollectedInvoices);
+
     // Also update the main service invoices storage
     const serviceInvoices = JSON.parse(localStorage.getItem('maanWaterServiceInvoices')) || [];
-    const updatedServiceInvoices = serviceInvoices.map(inv => 
+    const updatedServiceInvoices = serviceInvoices.map(inv =>
       inv.id === invoice.id ? collectedInvoice : inv
     );
     localStorage.setItem('maanWaterServiceInvoices', JSON.stringify(updatedServiceInvoices));
+
+    // Keep the Invoices page and Service History in sync with the payment status
+    googleSheetsService.saveInvoice(collectedInvoice);
   };
 
   // PDF Download Functionality
   const handleDownloadPDF = (invoice) => {
     const printContent = generatePrintableContent(invoice);
-    
+
     const printWindow = window.open('', '_blank');
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -267,10 +279,10 @@ function BillingPage() {
       </body>
       </html>
     `);
-    
+
     printWindow.document.close();
     printWindow.focus();
-    
+
     setTimeout(() => {
       printWindow.print();
     }, 500);
@@ -417,11 +429,11 @@ function BillingPage() {
 
   const getLastSentInfo = (invoice) => {
     if (!invoice.lastSent) return null;
-    
+
     return (
       <div className="sent-info">
         <small>
-          Last sent: {new Date(invoice.lastSent).toLocaleDateString()} 
+          Last sent: {new Date(invoice.lastSent).toLocaleDateString()}
           {invoice.sentVia && ` via ${invoice.sentVia}`}
           {invoice.sentCount > 1 && ` (${invoice.sentCount} times)`}
         </small>
@@ -434,12 +446,12 @@ function BillingPage() {
     if (!invoice.signature) {
       return <span className="no-signature">No Signature</span>;
     }
-    
+
     return (
       <div className="signature-preview-small">
-        <img 
-          src={invoice.signature} 
-          alt="Customer Signature" 
+        <img
+          src={invoice.signature}
+          alt="Customer Signature"
           className="signature-thumbnail"
           title="Click to view signature"
         />
@@ -454,6 +466,7 @@ function BillingPage() {
       <div className="billing-header">
         <h1>🏢 Billing Management</h1>
         <p>Manage company invoices and payment collections</p>
+        {loadError && <p className="error-message" role="alert">{loadError}</p>}
       </div>
 
       {/* Statistics Cards */}
@@ -490,13 +503,13 @@ function BillingPage() {
 
       {/* Tabs for Held vs Collected */}
       <div className="billing-tabs">
-        <button 
+        <button
           className={`tab-btn ${activeTab === 'held' ? 'active' : ''}`}
           onClick={() => setActiveTab('held')}
         >
           ⏳ Held Bills ({heldInvoices.length})
         </button>
-        <button 
+        <button
           className={`tab-btn ${activeTab === 'collected' ? 'active' : ''}`}
           onClick={() => setActiveTab('collected')}
         >
@@ -507,7 +520,7 @@ function BillingPage() {
       {/* Filters and Search - Only show for held bills */}
       {activeTab === 'held' && (
         <div className="billing-filters">
-          
+
           <div className="search-box">
             <input
               type="text"
@@ -517,7 +530,7 @@ function BillingPage() {
               className="search-input"
             />
           </div>
-          
+
           <div className="filter-group">
             <label>Status:</label>
             <CustomDropdown
@@ -543,9 +556,9 @@ function BillingPage() {
               )}
             </div>
           </div>
-          
+
           <div className="bulk-action-buttons">
-            <button 
+            <button
               onClick={handleBulkDownload}
               className="bulk-action-btn pdf-btn"
               disabled={selectedInvoices.length === 0}
@@ -553,8 +566,8 @@ function BillingPage() {
             >
               📄 Download PDF
             </button>
-            
-            <button 
+
+            <button
               onClick={handleBulkSend}
               className="bulk-action-btn send-btn"
               disabled={selectedInvoices.length === 0}
@@ -562,8 +575,8 @@ function BillingPage() {
             >
               📤 Send Invoices
             </button>
-            
-            <button 
+
+            <button
               onClick={handleBulkCollect}
               className="bulk-action-btn collect-btn"
               disabled={selectedInvoices.length === 0}
@@ -586,8 +599,8 @@ function BillingPage() {
               {activeTab === 'held' ? 'No Held Invoices' : 'No Collected Invoices'}
             </h3>
             <p>
-              {activeTab === 'held' 
-                ? 'Company invoices held from the Current Invoice page will appear here.' 
+              {activeTab === 'held'
+                ? 'Company invoices held from the Current Invoice page will appear here.'
                 : 'Collected payments will appear here.'
               }
             </p>
@@ -649,7 +662,7 @@ function BillingPage() {
                     {renderSignature(invoice)}
                   </td>
                   <td className="date-info">
-                    {activeTab === 'held' 
+                    {activeTab === 'held'
                       ? (invoice.heldDate ? new Date(invoice.heldDate).toLocaleDateString() : 'N/A')
                       : (invoice.collectionDate ? new Date(invoice.collectionDate).toLocaleDateString() : 'N/A')
                     }
@@ -661,7 +674,7 @@ function BillingPage() {
                     </td>
                   )}
                   <td className="quick-actions-cell">
-                    <button 
+                    <button
                       onClick={() => handleViewInvoice(invoice)}
                       className="quick-action-btn view-btn"
                       title="View Invoice Details"
@@ -682,7 +695,7 @@ function BillingPage() {
           <div className="invoice-detail-modal">
             <div className="modal-header">
               <h3>Invoice Details - #{selectedInvoice.id}</h3>
-              <button 
+              <button
                 className="close-btn"
                 onClick={closeInvoiceModal}
                 title="Close"
@@ -779,9 +792,9 @@ function BillingPage() {
                   <div className="detail-section">
                     <h4>Customer Signature</h4>
                     <div className="signature-preview-modal">
-                      <img 
-                        src={selectedInvoice.signature} 
-                        alt="Customer Signature" 
+                      <img
+                        src={selectedInvoice.signature}
+                        alt="Customer Signature"
                         className="signature-image-modal"
                       />
                     </div>
@@ -790,21 +803,21 @@ function BillingPage() {
               </div>
             </div>
             <div className="modal-actions">
-              <button 
+              <button
                 onClick={() => handleDownloadPDF(selectedInvoice)}
                 className="action-btn pdf-btn"
               >
                 📄 Download PDF
               </button>
               {selectedInvoice.status === 'held' && (
-                <button 
+                <button
                   onClick={() => handleCollectPayment(selectedInvoice)}
                   className="action-btn collect-btn"
                 >
                   💰 Collect Payment
                 </button>
               )}
-              <button 
+              <button
                 onClick={closeInvoiceModal}
                 className="cancel-btn"
               >

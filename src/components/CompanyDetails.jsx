@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import './CompanyDetails.css';
+import googleSheetsService from '../services/googleSheetsService';
 
 const COMPANY_STORAGE_KEY = "maanWaterCompanyDetails";
 
-export default function CompanyDetails() {
+export default function CompanyDetails({ onNavigate }) {
   const [companies, setCompanies] = useState([]);
   const [editingCompany, setEditingCompany] = useState(null);
   const [isAddingNew, setIsAddingNew] = useState(false);
@@ -94,7 +95,7 @@ export default function CompanyDetails() {
   const handleFieldBlur = (field) => (e) => {
     const value = e.target.value;
     const validation = validateField(field, value);
-    
+
     setFieldErrors(prev => ({
       ...prev,
       [field]: validation.message
@@ -104,13 +105,13 @@ export default function CompanyDetails() {
   const handleContactPersonFieldBlur = (index, field) => (e) => {
     const value = e.target.value;
     let validation = { isValid: true, message: '' };
-    
+
     if (field === 'phone') {
       validation = validateContactPersonPhone(value);
     } else if (field === 'email') {
       validation = validateContactPersonEmail(value);
     }
-    
+
     setFieldErrors(prev => ({
       ...prev,
       [`contact_${index}_${field}`]: validation.message
@@ -119,16 +120,20 @@ export default function CompanyDetails() {
 
   // Load companies from localStorage
   useEffect(() => {
-    const loadCompanies = () => {
+    const loadCompanies = async () => {
       try {
         const savedCompanies = localStorage.getItem(COMPANY_STORAGE_KEY);
-        if (savedCompanies) {
-          const companiesData = JSON.parse(savedCompanies);
-          setCompanies(Array.isArray(companiesData) ? companiesData : []);
-        }
+        const localCompanies = savedCompanies ? JSON.parse(savedCompanies) : [];
+        const cloudCompanies = await googleSheetsService.getCompanyDetails();
+        const companiesData = Array.isArray(cloudCompanies) && cloudCompanies.length
+          ? cloudCompanies
+          : Array.isArray(localCompanies) ? localCompanies : [];
+        setCompanies(companiesData);
+        localStorage.setItem(COMPANY_STORAGE_KEY, JSON.stringify(companiesData));
       } catch (error) {
         console.error('Error loading companies:', error);
-        setCompanies([]);
+        const savedCompanies = localStorage.getItem(COMPANY_STORAGE_KEY);
+        setCompanies(savedCompanies ? JSON.parse(savedCompanies) : []);
       }
     };
 
@@ -139,12 +144,20 @@ export default function CompanyDetails() {
   const saveCompanies = (updatedCompanies) => {
     localStorage.setItem(COMPANY_STORAGE_KEY, JSON.stringify(updatedCompanies));
     setCompanies(updatedCompanies);
+
+    // Sync to Google Sheets
+    googleSheetsService.saveCompanyDetails(updatedCompanies).then(result => {
+      if (!result.success) {
+        console.error('Unable to sync client details:', result.error);
+        alert(result.error || 'Client details were saved locally but could not be synced.');
+      }
+    });
   };
 
   // Handle form input changes with validation
   const handleInputChange = (field) => (e) => {
     const value = e.target.value;
-    
+
     setCompanyForm(prev => ({
       ...prev,
       [field]: value
@@ -173,7 +186,7 @@ export default function CompanyDetails() {
       ...updatedContactPersons[index],
       [field]: value
     };
-    
+
     setCompanyForm(prev => ({
       ...prev,
       contactPersons: updatedContactPersons
@@ -194,7 +207,7 @@ export default function CompanyDetails() {
       } else if (field === 'email') {
         validation = validateContactPersonEmail(value);
       }
-      
+
       setFieldErrors(prev => ({
         ...prev,
         [errorKey]: validation.message
@@ -216,18 +229,18 @@ export default function CompanyDetails() {
   // Remove contact person
   const removeContactPerson = (index) => {
     const updatedContactPersons = companyForm.contactPersons.filter((_, i) => i !== index);
-    
+
     const newErrors = { ...errors };
     const newFieldErrors = { ...fieldErrors };
-    
+
     ['name', 'phone', 'email'].forEach(field => {
       delete newErrors[`contact_${index}_${field}`];
       delete newFieldErrors[`contact_${index}_${field}`];
     });
-    
+
     setErrors(newErrors);
     setFieldErrors(newFieldErrors);
-    
+
     setCompanyForm(prev => ({
       ...prev,
       contactPersons: updatedContactPersons
@@ -243,12 +256,12 @@ export default function CompanyDetails() {
         alert('Please select a valid image file (JPEG, PNG, GIF)');
         return;
       }
-      
+
       if (file.size > 2 * 1024 * 1024) {
         alert('Please select an image smaller than 2MB');
         return;
       }
-      
+
       const reader = new FileReader();
       reader.onload = (event) => {
         setCompanyForm(prev => ({
@@ -308,8 +321,8 @@ export default function CompanyDetails() {
     setErrors(newErrors);
     setFieldErrors(prev => ({ ...prev, ...newFieldErrors }));
 
-    return Object.keys(newErrors).length === 0 && 
-           Object.values(newFieldErrors).every(error => !error);
+    return Object.keys(newErrors).length === 0 &&
+      Object.values(newFieldErrors).every(error => !error);
   };
 
   // Start adding new company
@@ -367,17 +380,28 @@ export default function CompanyDetails() {
     }
 
     let updatedCompanies;
-    
+
     if (isAddingNew) {
       updatedCompanies = [...companies, companyForm];
     } else {
-      updatedCompanies = companies.map(company => 
+      updatedCompanies = companies.map(company =>
         company.id === editingCompany ? companyForm : company
       );
     }
 
     saveCompanies(updatedCompanies);
-    alert(`Company ${isAddingNew ? 'added' : 'updated'} successfully!`);
+
+    const message = `Company ${isAddingNew ? 'added' : 'updated'} successfully!`;
+    const hasDraft = localStorage.getItem('maanWaterBillingDraft');
+
+    if (hasDraft && onNavigate) {
+      if (window.confirm(`${message}\n\nWould you like to return to your draft invoice now?`)) {
+        onNavigate('billing');
+      }
+    } else {
+      alert(message);
+    }
+
     handleCancel();
   };
 
@@ -427,13 +451,13 @@ export default function CompanyDetails() {
             <div className="form-header">
               <h4>{isAddingNew ? 'Add New Company' : 'Edit Company'}</h4>
               <button onClick={handleCancel} className="cancel-form-btn">
-                 Cancel
+                Cancel
               </button>
             </div>
 
             <div className="form-section">
               <h5>Basic Information</h5>
-              
+
               <div className="form-group">
                 <label>Company Name *</label>
                 <input
@@ -467,7 +491,7 @@ export default function CompanyDetails() {
 
             <div className="form-section">
               <h5>Company Contact Information</h5>
-              
+
               <div className="form-group">
                 <label>Address</label>
                 <textarea
@@ -569,7 +593,7 @@ export default function CompanyDetails() {
                   <div key={index} className="contact-person-card">
                     <div className="contact-person-header">
                       <h6>Contact Person #{index + 1}</h6>
-                      <button 
+                      <button
                         type="button"
                         onClick={() => removeContactPerson(index)}
                         className="remove-contact-btn"
@@ -577,7 +601,7 @@ export default function CompanyDetails() {
                         🗑️ Remove
                       </button>
                     </div>
-                    
+
                     <div className="form-row">
                       <div className="form-group">
                         <label>Name {contact.phone || contact.email ? '*' : ''}</label>
@@ -592,7 +616,7 @@ export default function CompanyDetails() {
                           <div className="error-message">{errors[`contact_${index}_name`]}</div>
                         )}
                       </div>
-                      
+
                       <div className="form-group">
                         <label>Phone</label>
                         <input
@@ -612,7 +636,7 @@ export default function CompanyDetails() {
                         )}
                       </div>
                     </div>
-                    
+
                     <div className="form-group">
                       <label>Email</label>
                       <input
@@ -704,9 +728,9 @@ export default function CompanyDetails() {
                       <div className="detail-item">
                         <label>🌐 Website:</label>
                         <span>
-                          <a href={company.website.startsWith('http') ? company.website : `https://${company.website}`} 
-                             target="_blank" 
-                             rel="noopener noreferrer">
+                          <a href={company.website.startsWith('http') ? company.website : `https://${company.website}`}
+                            target="_blank"
+                            rel="noopener noreferrer">
                             {company.website}
                           </a>
                         </span>

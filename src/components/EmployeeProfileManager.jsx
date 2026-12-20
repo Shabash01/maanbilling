@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
 import EmployeeImage from './EmployeeImage';
+import googleSheetsService from '../services/googleSheetsService';
 import './EmployeeProfileManager.css';
 
 function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
@@ -206,40 +207,49 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
            Object.values(newFieldErrors).every(error => !error);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) {
       alert('Please fix the validation errors before saving.');
       return;
     }
 
     const updatedEmployees = [...employees];
+    let savedEmployee;
     
     if (isAdding) {
       // Add new employee
-      const newEmployee = {
+      savedEmployee = {
         ...formData,
-        profilePic: formData.profilePic || ''
+        profilePic: formData.profilePic || '',
+        status: 'active',
+        createdAt: new Date().toISOString()
       };
-      updatedEmployees.push(newEmployee);
+      updatedEmployees.push(savedEmployee);
     } else if (isEditing && selectedEmployee) {
       // Update existing employee
       const index = updatedEmployees.findIndex(emp => emp.id === selectedEmployee.id);
       if (index !== -1) {
-        updatedEmployees[index] = {
+        savedEmployee = {
           ...updatedEmployees[index],
           ...formData,
           profilePic: formData.profilePic || updatedEmployees[index].profilePic
         };
+        updatedEmployees[index] = savedEmployee;
       }
     }
 
-    // Save to localStorage
-    localStorage.setItem('maanWaterServiceEmployees', JSON.stringify(updatedEmployees));
-    onEmployeesUpdate(updatedEmployees);
-    
-    // Reset form
-    handleCancel();
-    alert(isAdding ? 'Employee added successfully!' : 'Employee updated successfully!');
+    if (!savedEmployee) return;
+    try {
+      const result = await googleSheetsService.saveEmployee(savedEmployee);
+      if (!result.success) throw new Error(result.error || 'Unable to save employee.');
+      localStorage.setItem('maanWaterServiceEmployees', JSON.stringify(updatedEmployees));
+      onEmployeesUpdate(updatedEmployees);
+      handleCancel();
+      alert(isAdding ? 'Employee added successfully!' : 'Employee updated successfully!');
+    } catch (error) {
+      console.error('Error saving employee:', error);
+      alert(error.message || 'Unable to save employee. Please try again.');
+    }
   };
 
   const handleDelete = (employee) => {
@@ -318,17 +328,14 @@ function EmployeeProfileManager({ employees = [], onEmployeesUpdate }) {
                   className={`employee-list-item ${selectedEmployee?.id === employee.id ? 'selected' : ''}`}
                   onClick={() => handleEdit(employee)}
                 >
-                  {employee.profilePic ? (
-                    <img 
-                      src={employee.profilePic} 
-                      alt={employee.name}
-                      className="employee-list-pic"
-                    />
-                  ) : (
-                    <div className="employee-list-placeholder">
-                      {employee.name.charAt(0)}
-                    </div>
-                  )}
+                  <EmployeeImage
+                    basePath={employee.profilePic || `/employees/${employee.id}`}
+                    alt={employee.name}
+                    className="employee-list-pic"
+                    placeholderClassName="employee-list-placeholder"
+                    placeholderText={employee.name.charAt(0)}
+                    size="medium"
+                  />
                   <div className="employee-list-info">
                     <div className="employee-list-name">{employee.name}</div>
                     <div className="employee-list-code">{employee.code}</div>

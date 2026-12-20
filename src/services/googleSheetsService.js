@@ -9,15 +9,43 @@
 
 class GoogleSheetsService {
     constructor() {
+        // LocalStorage Keys
+        this.KEYS = {
+            INVOICES: 'maanWaterServiceInvoices',
+            USERS: 'maanWaterServiceUsers',
+            EMPLOYEES: 'maanWaterServiceEmployees',
+            CLIENTS: 'maanWaterServiceClients',
+            PRICING: 'maanWaterServicePricing',
+            COMPANY_DETAILS: 'maanWaterCompanyDetails',
+            EXPENSES_DAILY: 'todayExpenses',
+            EXPENSES_MONTHLY: 'monthlyExpenses',
+            EXPENSE_HISTORY: 'expenseHistory',
+            SYNC_QUEUE: 'googleSheetsSyncQueue',
+            SALARIES: 'maanWaterServiceSalaries',
+            HELD_INVOICES: 'heldInvoices',
+            COLLECTED_INVOICES: 'collectedInvoices',
+            BILLING_EVALUATION: 'maanWaterBillingEvaluation'
+        };
+
         // This will be your Google Apps Script deployment URL
         this.scriptURL = import.meta.env.VITE_GOOGLE_SCRIPT_URL || '';
         this.isOnline = navigator.onLine;
-        this.syncQueue = [];
+        this.syncQueue = this.loadSyncQueue();
         this.isInitialized = false;
 
         // Listen for online/offline events
         window.addEventListener('online', () => this.handleOnline());
         window.addEventListener('offline', () => this.handleOffline());
+    }
+
+    loadSyncQueue() {
+        try {
+            const queue = localStorage.getItem(this.KEYS.SYNC_QUEUE);
+            return queue ? JSON.parse(queue) : [];
+        } catch (e) {
+            console.error('Error loading sync queue:', e);
+            return [];
+        }
     }
 
     /**
@@ -59,7 +87,7 @@ class GoogleSheetsService {
                 method: method,
                 mode: 'cors',
                 headers: {
-                    'Content-Type': 'application/json',
+                    'Content-Type': 'text/plain;charset=utf-8',
                 }
             };
 
@@ -82,54 +110,135 @@ class GoogleSheetsService {
      */
 
     async saveInvoice(invoice) {
-        try {
-            // Save to localStorage first (instant)
-            const invoices = this.getLocalInvoices();
-            const existingIndex = invoices.findIndex(inv => inv.id === invoice.id);
+        if (!this.isOnline || !this.scriptURL) {
+            return this.saveData(this.KEYS.INVOICES, invoice, 'saveInvoice', (items, item) => {
+                const index = items.findIndex(inv => inv.id === item.id);
+                if (index >= 0) items[index] = item;
+                else items.push(item);
+                return items;
+            });
+        }
 
-            if (existingIndex !== -1) {
-                invoices[existingIndex] = invoice;
-            } else {
-                invoices.push(invoice);
+        const result = await this.makeRequest('saveInvoice', invoice, 'POST');
+        if (!result.success) throw new Error(result.error || 'Invoice could not be saved to Google Sheets.');
+        this.mergeLocalRecord(this.KEYS.INVOICES, invoice);
+        return result;
+    }
+
+    mergeLocalRecord(key, record) {
+        const records = JSON.parse(localStorage.getItem(key) || '[]');
+        const index = records.findIndex(item => item.id === record.id);
+        if (index >= 0) records[index] = record;
+        else records.unshift(record);
+        localStorage.setItem(key, JSON.stringify(records));
+    }
+
+    /**
+     * Internal helper to save data to localStorage and queue for sync
+     */
+    async saveData(key, item, action, mergeLogic, maxItems = 100) {
+        try {
+            let items = [];
+            try {
+                const stored = localStorage.getItem(key);
+                items = stored ? JSON.parse(stored) : [];
+                if (!Array.isArray(items) && typeof items === 'object' && items !== null) {
+                    // Handle object-based storage (like pricing)
+                    items = mergeLogic(items, item);
+                } else {
+                    items = mergeLogic(Array.isArray(items) ? items : [], item);
+                }
+            } catch (e) {
+                console.warn(`Fallback for ${key} due to parse error`, e);
+                items = [item];
             }
 
-            localStorage.setItem('maanWaterServiceInvoices', JSON.stringify(invoices));
+            // Apply trimming if it's an array
+            if (Array.isArray(items) && items.length > maxItems) {
+                items = items.slice(-maxItems);
+                console.warn(`⚠️ Storage for ${key} trimmed to last ${maxItems} items`);
+            }
 
-            // Sync to Google Sheets (background) - silently
-            if (this.isOnline) {
-                const result = await this.makeRequest('saveInvoice', invoice, 'POST');
-                // Only log if actually successful (not CORS error)
-                if (result.success) {
-                    console.log('✅ Invoice synced to Google Sheets');
-                }
+            // Save to localStorage
+            localStorage.setItem(key, JSON.stringify(items));
+            console.log(`✅ ${action} saved to localStorage`);
+
+            // Sync to Google Sheets (background)
+            if (this.isOnline && this.scriptURL) {
+                this.makeRequest(action, item, 'POST').then(result => {
+                    if (result.success) {
+                        console.log(`✅ ${action} synced to Google Sheets`);
+                    } else {
+                        console.warn(`⚠️ ${action} sync failed:`, result.error);
+                        this.queueSync(action, item);
+                    }
+                }).catch(err => {
+                    console.error(`❌ ${action} sync error:`, err);
+                    this.queueSync(action, item);
+                });
             } else {
-                this.queueSync('saveInvoice', invoice);
+                this.queueSync(action, item);
             }
 
             return { success: true };
         } catch (error) {
-            // Error saving to localStorage - this is serious
-            console.error('Error saving invoice locally:', error);
+            console.error(`Error saving ${action} locally:`, error);
             return { success: false, error: error.message };
         }
     }
 
     async getInvoices() {
+        const normalizeInvoice = invoice => {
+            const customer = invoice.customer || {
+                name: invoice.customerName || '',
+                phone: invoice.phone || '',
+                email: invoice.email || '',
+                company: null
+            };
+            const vehicle = invoice.vehicle || {
+                type: invoice.vehicleTypeId || invoice.vehicleType || '',
+                typeName: invoice.vehicleTypeName || invoice.vehicleType || '',
+                subtype: invoice.vehicleSubtypeId || invoice.vehicleSubtype || '',
+                subtypeName: invoice.vehicleSubtypeName || '',
+                license: invoice.licensePlate || ''
+            };
+            const sourceItems = Array.isArray(invoice.items) ? invoice.items : invoice.services || [];
+            return {
+                ...invoice,
+                date: invoice.date || invoice.createdAt || new Date().toISOString(),
+                customer,
+                vehicle,
+                subtotal: Number(invoice.subtotal) || 0,
+                total: Number(invoice.total) || 0,
+                tips: Number(invoice.tips) || 0,
+                additionalCharge: Number(invoice.additionalCharge) || 0,
+                discount: Number(invoice.discount) || 0,
+                employees: Array.isArray(invoice.employees)
+                    ? invoice.employees.map(employee => ({ ...employee, tips: Number(employee.tips) || 0 }))
+                    : [],
+                items: sourceItems.map(item => ({
+                    ...item,
+                    serviceName: item.serviceName || item.name || '',
+                    price: Number(item.price) || 0
+                }))
+            };
+        };
+
         try {
             if (this.isOnline) {
                 const result = await this.makeRequest('getInvoices');
                 if (result.success && result.data) {
-                    // Update local storage with cloud data
-                    localStorage.setItem('maanWaterServiceInvoices', JSON.stringify(result.data));
-                    return result.data;
+                    const invoices = result.data.map(normalizeInvoice);
+                    localStorage.setItem('maanWaterServiceInvoices', JSON.stringify(invoices));
+                    return invoices;
                 }
             }
 
             // Fallback to localStorage
-            return this.getLocalInvoices();
+            return this.getLocalInvoices().map(normalizeInvoice);
         } catch (error) {
             console.error('Error getting invoices:', error);
-            return this.getLocalInvoices();
+            return this.getLocalInvoices().map(normalizeInvoice);
         }
     }
 
@@ -138,10 +247,10 @@ class GoogleSheetsService {
             // Delete from localStorage
             let invoices = this.getLocalInvoices();
             invoices = invoices.filter(inv => inv.id !== invoiceId);
-            localStorage.setItem('maanWaterServiceInvoices', JSON.stringify(invoices));
+            localStorage.setItem(this.KEYS.INVOICES, JSON.stringify(invoices));
 
             // Delete from Google Sheets
-            if (this.isOnline) {
+            if (this.isOnline && this.scriptURL) {
                 await this.makeRequest('deleteInvoice', { id: invoiceId }, 'POST');
                 console.log('✅ Invoice deleted from Google Sheets');
             } else {
@@ -173,7 +282,7 @@ class GoogleSheetsService {
 
             localStorage.setItem(key, JSON.stringify(expenses));
 
-            if (this.isOnline) {
+            if (this.isOnline && this.scriptURL) {
                 await this.makeRequest('saveExpense', { expense, type }, 'POST');
                 console.log(`✅ ${type} expense synced to Google Sheets`);
             } else {
@@ -225,30 +334,39 @@ class GoogleSheetsService {
         }
     }
 
+    async getExpenseHistory() {
+        try {
+            if (this.isOnline && this.scriptURL) {
+                const result = await this.makeRequest('getExpenseHistory');
+                if (result.success && Array.isArray(result.data)) {
+                    localStorage.setItem('expenseHistory', JSON.stringify(result.data));
+                    return result.data;
+                }
+            }
+            return JSON.parse(localStorage.getItem('expenseHistory') || '[]');
+        } catch (error) {
+            return JSON.parse(localStorage.getItem('expenseHistory') || '[]');
+        }
+    }
+
     /**
      * EMPLOYEES OPERATIONS
      */
 
     async saveEmployee(employee) {
         try {
-            const employees = JSON.parse(localStorage.getItem('maanWaterServiceEmployees') || '[]');
-            const existingIndex = employees.findIndex(emp => emp.id === employee.id);
-
-            if (existingIndex !== -1) {
-                employees[existingIndex] = employee;
-            } else {
-                employees.push(employee);
-            }
-
-            localStorage.setItem('maanWaterServiceEmployees', JSON.stringify(employees));
-
-            if (this.isOnline) {
-                await this.makeRequest('saveEmployee', employee, 'POST');
-                console.log('✅ Employee synced to Google Sheets');
+            if (this.isOnline && this.scriptURL) {
+                const result = await this.makeRequest('saveEmployee', {
+                    ...employee,
+                    username: employee.username || employee.code,
+                    imageUrl: employee.imageUrl || employee.profilePic || ''
+                }, 'POST');
+                if (!result.success) throw new Error(result.error || 'Employee could not be saved to Google Sheets.');
             } else {
                 this.queueSync('saveEmployee', employee);
             }
 
+            this.mergeLocalRecord(this.KEYS.EMPLOYEES, employee);
             return { success: true };
         } catch (error) {
             console.error('Error saving employee:', error);
@@ -257,20 +375,21 @@ class GoogleSheetsService {
     }
 
     async getEmployees() {
-        try {
-            if (this.isOnline) {
-                const result = await this.makeRequest('getEmployees');
-                if (result.success && result.data) {
-                    localStorage.setItem('maanWaterServiceEmployees', JSON.stringify(result.data));
-                    return result.data;
-                }
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('getEmployees');
+            if (!result.success || !Array.isArray(result.data)) {
+                throw new Error(result.error || 'Unable to load employees from Google Sheets.');
             }
-
-            return JSON.parse(localStorage.getItem('maanWaterServiceEmployees') || '[]');
-        } catch (error) {
-            console.error('Error getting employees:', error);
-            return JSON.parse(localStorage.getItem('maanWaterServiceEmployees') || '[]');
+            const employees = result.data.map(employee => ({
+                ...employee,
+                code: employee.code || employee.employeeCode || employee.username || '',
+                profilePic: employee.profilePic || employee.imageUrl || employee.image || ''
+            }));
+            localStorage.setItem(this.KEYS.EMPLOYEES, JSON.stringify(employees));
+            return employees;
         }
+
+        return JSON.parse(localStorage.getItem(this.KEYS.EMPLOYEES) || '[]');
     }
 
     /**
@@ -279,15 +398,15 @@ class GoogleSheetsService {
 
     async savePricing(pricing) {
         try {
-            localStorage.setItem('maanWaterServicePricing', JSON.stringify(pricing));
+            localStorage.setItem(this.KEYS.PRICING, JSON.stringify(pricing));
 
-            if (this.isOnline) {
-                await this.makeRequest('savePricing', pricing, 'POST');
+            if (this.isOnline && this.scriptURL) {
+                const result = await this.makeRequest('savePricing', pricing, 'POST');
+                if (!result.success) throw new Error(result.error || 'Unable to save service pricing.');
                 console.log('✅ Pricing synced to Google Sheets');
             } else {
                 this.queueSync('savePricing', pricing);
             }
-
             return { success: true };
         } catch (error) {
             console.error('Error saving pricing:', error);
@@ -297,7 +416,7 @@ class GoogleSheetsService {
 
     async getPricing() {
         try {
-            if (this.isOnline) {
+            if (this.isOnline && this.scriptURL) {
                 const result = await this.makeRequest('getPricing');
                 if (result.success && result.data) {
                     localStorage.setItem('maanWaterServicePricing', JSON.stringify(result.data));
@@ -312,16 +431,80 @@ class GoogleSheetsService {
         }
     }
 
+    async getBillingEvaluation() {
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('getBillingEvaluation');
+            if (!result.success || !Array.isArray(result.data)) {
+                throw new Error(result.error || 'Unable to load billing evaluation history.');
+            }
+            localStorage.setItem(this.KEYS.BILLING_EVALUATION, JSON.stringify(result.data));
+            return result.data;
+        }
+
+        return JSON.parse(localStorage.getItem(this.KEYS.BILLING_EVALUATION) || '[]');
+    }
+
+    async saveBillingEvaluation(records) {
+        if (!Array.isArray(records)) {
+            throw new Error('Billing evaluation history must be a list of records.');
+        }
+
+        localStorage.setItem(this.KEYS.BILLING_EVALUATION, JSON.stringify(records));
+
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('saveBillingEvaluation', records, 'POST');
+            if (!result.success) {
+                throw new Error(result.error || 'Billing evaluation history could not be saved.');
+            }
+            return result;
+        }
+
+        this.queueSync('saveBillingEvaluation', records);
+        return { success: true };
+    }
+
+    async getBusinessSettings() {
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('getBusinessSettings');
+            if (!result.success || !result.data || typeof result.data !== 'object') {
+                throw new Error(result.error || 'Unable to load shared business settings.');
+            }
+            return result.data;
+        }
+
+        return {
+            vehicleTypes: JSON.parse(localStorage.getItem('maanWaterVehicleTypes') || '{}'),
+            vehicleSubtypes: JSON.parse(localStorage.getItem('maanWaterVehicleSubtypes') || '{}')
+        };
+    }
+
+    async saveBusinessSettings(settings) {
+        localStorage.setItem('maanWaterVehicleTypes', JSON.stringify(settings.vehicleTypes || {}));
+        localStorage.setItem('maanWaterVehicleSubtypes', JSON.stringify(settings.vehicleSubtypes || {}));
+
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('saveBusinessSettings', settings, 'POST');
+            if (!result.success) {
+                throw new Error(result.error || 'Business settings could not be saved.');
+            }
+            return result;
+        }
+
+        this.queueSync('saveBusinessSettings', settings);
+        return { success: true };
+    }
+
     /**
      * COMPANY DETAILS OPERATIONS
      */
 
     async saveCompanyDetails(details) {
         try {
-            localStorage.setItem('maanWaterCompanyDetails', JSON.stringify(details));
+            localStorage.setItem(this.KEYS.COMPANY_DETAILS, JSON.stringify(details));
 
-            if (this.isOnline) {
-                await this.makeRequest('saveCompanyDetails', details, 'POST');
+            if (this.isOnline && this.scriptURL) {
+                const result = await this.makeRequest('saveCompanyDetails', details, 'POST');
+                if (!result.success) throw new Error(result.error || 'Client details could not be saved to Google Sheets.');
                 console.log('✅ Company details synced to Google Sheets');
             } else {
                 this.queueSync('saveCompanyDetails', details);
@@ -336,19 +519,159 @@ class GoogleSheetsService {
 
     async getCompanyDetails() {
         try {
-            if (this.isOnline) {
+            if (this.isOnline && this.scriptURL) {
                 const result = await this.makeRequest('getCompanyDetails');
                 if (result.success && result.data) {
-                    localStorage.setItem('maanWaterCompanyDetails', JSON.stringify(result.data));
+                    localStorage.setItem(this.KEYS.COMPANY_DETAILS, JSON.stringify(result.data));
                     return result.data;
                 }
             }
 
-            return JSON.parse(localStorage.getItem('maanWaterCompanyDetails') || '[]');
+            return JSON.parse(localStorage.getItem(this.KEYS.COMPANY_DETAILS) || '[]');
         } catch (error) {
             console.error('Error getting company details:', error);
-            return JSON.parse(localStorage.getItem('maanWaterCompanyDetails') || '[]');
+            return JSON.parse(localStorage.getItem(this.KEYS.COMPANY_DETAILS) || '[]');
         }
+    }
+
+    async getClients() {
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('getClients');
+            if (!result.success || !Array.isArray(result.data)) {
+                throw new Error(result.error || 'Unable to load client records.');
+            }
+            localStorage.setItem(this.KEYS.CLIENTS, JSON.stringify(result.data));
+            return result.data;
+        }
+
+        return JSON.parse(localStorage.getItem(this.KEYS.CLIENTS) || '[]');
+    }
+
+    async saveClients(clients) {
+        if (!Array.isArray(clients)) {
+            throw new Error('Client records must be a list.');
+        }
+
+        localStorage.setItem(this.KEYS.CLIENTS, JSON.stringify(clients));
+
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('saveClients', clients, 'POST');
+            if (!result.success) {
+                throw new Error(result.error || 'Client records could not be saved.');
+            }
+            return result;
+        }
+
+        this.queueSync('saveClients', clients);
+        return { success: true };
+    }
+
+    /**
+     * LOGIN USERS OPERATIONS
+     */
+
+    async saveUser(user) {
+        if (!this.isOnline || !this.scriptURL) {
+            throw new Error('User changes require a connection to Google Sheets.');
+        }
+
+        const result = await this.makeRequest('saveUser', user, 'POST');
+        if (!result.success) {
+            const error = new Error(result.error || 'Unable to save user.');
+            error.code = result.code;
+            throw error;
+        }
+
+        const users = JSON.parse(localStorage.getItem(this.KEYS.USERS) || '[]');
+        const index = users.findIndex(existing => existing.id === user.id);
+        if (index >= 0) users[index] = user;
+        else users.push(user);
+        localStorage.setItem(this.KEYS.USERS, JSON.stringify(users));
+        return result;
+    }
+
+    async registerUser(user) {
+        if (!this.isOnline || !this.scriptURL) {
+            throw new Error('Account signup requires a connection to Google Sheets.');
+        }
+
+        const result = await this.makeRequest('registerUser', user, 'POST');
+        if (!result.success) {
+            const error = new Error(result.error || 'Unable to create account.');
+            error.code = result.code;
+            throw error;
+        }
+
+        return result;
+    }
+
+    async getUsers() {
+        if (!this.isOnline || !this.scriptURL) {
+            throw new Error('Sign-in requires a connection to the account service.');
+        }
+
+        const result = await this.makeRequest('getUsers');
+        if (!result.success || !Array.isArray(result.data)) {
+            throw new Error(result.error || 'Unable to verify accounts with the account service.');
+        }
+
+        localStorage.setItem(this.KEYS.USERS, JSON.stringify(result.data));
+        return result.data;
+    }
+
+    /**
+     * SALARY OPERATIONS
+     */
+
+    async saveSalary(employeeId, date, amount) {
+        try {
+            const salaries = JSON.parse(localStorage.getItem(this.KEYS.SALARIES) || '{}');
+            if (!salaries[date]) salaries[date] = {};
+            salaries[date][employeeId] = amount;
+
+            localStorage.setItem(this.KEYS.SALARIES, JSON.stringify(salaries));
+
+            if (this.isOnline && this.scriptURL) {
+                await this.makeRequest('saveSalary', { employeeId, date, amount }, 'POST');
+            } else {
+                this.queueSync('saveSalary', { employeeId, date, amount });
+            }
+
+            return { success: true };
+        } catch (error) {
+            console.error('Error saving salary:', error);
+            return { success: false, error: error.message };
+        }
+    }
+
+    /**
+     * HELD & COLLECTED INVOICES
+     */
+
+    async saveHeldInvoices(invoices) {
+        if (!this.isOnline || !this.scriptURL) {
+            throw new Error('Billing module requires a connection to Google Sheets to save held invoices.');
+        }
+        const result = await this.makeRequest('saveHeldInvoices', invoices, 'POST');
+        if (!result.success) throw new Error(result.error || 'Held invoices could not be saved to Google Sheets.');
+        localStorage.setItem(this.KEYS.HELD_INVOICES, JSON.stringify(invoices));
+        return result;
+    }
+
+    async getHeldInvoices() {
+        if (this.isOnline && this.scriptURL) {
+            const result = await this.makeRequest('getHeldInvoices');
+            if (!result.success || !Array.isArray(result.data)) {
+                throw new Error(result.error || 'Unable to load held invoices from Google Sheets.');
+            }
+            localStorage.setItem(this.KEYS.HELD_INVOICES, JSON.stringify(result.data));
+            return result.data;
+        }
+        return JSON.parse(localStorage.getItem(this.KEYS.HELD_INVOICES) || '[]');
+    }
+
+    async saveCollectedInvoices(invoices) {
+        return this.saveData(this.KEYS.COLLECTED_INVOICES, invoices, 'saveCollectedInvoices', (old, items) => items);
     }
 
     /**
@@ -363,7 +686,7 @@ class GoogleSheetsService {
         });
 
         // Save queue to localStorage
-        localStorage.setItem('googleSheetsSyncQueue', JSON.stringify(this.syncQueue));
+        localStorage.setItem(this.KEYS.SYNC_QUEUE, JSON.stringify(this.syncQueue));
         console.log(`📥 Queued: ${action} (${this.syncQueue.length} items in queue)`);
     }
 
@@ -434,6 +757,23 @@ class GoogleSheetsService {
             const companyDetails = JSON.parse(localStorage.getItem('maanWaterCompanyDetails') || '[]');
             await this.saveCompanyDetails(companyDetails);
 
+            // Sync users and billing workflow records
+            const users = JSON.parse(localStorage.getItem('maanWaterServiceUsers') || '[]');
+            for (const user of users) await this.saveUser(user);
+
+            const heldInvoices = JSON.parse(localStorage.getItem('heldInvoices') || '[]');
+            await this.saveHeldInvoices(heldInvoices);
+
+            const collectedInvoices = JSON.parse(localStorage.getItem('collectedInvoices') || '[]');
+            await this.saveCollectedInvoices(collectedInvoices);
+
+            const salaries = JSON.parse(localStorage.getItem('maanWaterServiceSalaries') || '{}');
+            for (const date of Object.keys(salaries)) {
+                for (const employeeId of Object.keys(salaries[date] || {})) {
+                    await this.saveSalary(employeeId, date, salaries[date][employeeId]);
+                }
+            }
+
             console.log('✅ All data synced successfully!');
             return { success: true };
         } catch (error) {
@@ -461,6 +801,8 @@ class GoogleSheetsService {
             await this.getEmployees();
             await this.getPricing();
             await this.getCompanyDetails();
+            await this.getUsers();
+            await this.getExpenseHistory();
 
             console.log('✅ All data loaded from Google Sheets!');
             return { success: true };
@@ -475,7 +817,7 @@ class GoogleSheetsService {
      */
 
     getLocalInvoices() {
-        const invoices = localStorage.getItem('maanWaterServiceInvoices');
+        const invoices = localStorage.getItem(this.KEYS.INVOICES);
         return invoices ? JSON.parse(invoices) : [];
     }
 

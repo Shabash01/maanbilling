@@ -1,4 +1,4 @@
-/* BillingForm.css - UPDATED with Transparent Classic Design */
+/* BillingForm.css - UPDATED with Transparent Input Fields and Visible Text */
 
 .billing-form {
   max-width: 1000px;
@@ -13,20 +13,23 @@
   position: relative;
   z-index: 1;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  color: #ffffff !important;
+  /* FIXED: Changed from #ffffff00 to #ffffff */
   /* Remove isolation to allow dropdowns to break out */
   isolation: auto;
 }
 
 .billing-form h2 {
-  color: #ffffff;
+  color: #ffffff !important;
+  /* FIXED: Changed from #ffffff00 to #ffffff */
   margin-bottom: 30px;
   font-size: 2.2rem;
   text-align: center;
   font-weight: 700;
-  background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: #f2f6f6f5;
+  -webkit-text-fill-color: #ffffff !important;
+  /* FIXED: Changed from #f2f6f601 to #ffffff */
   background-clip: text;
   padding: 10px 0;
   position: relative;
@@ -35,10 +38,12 @@
 }
 
 .billing-form h3 {
-  color: #ffffff;
+  color: #ffffff !important;
+  /* FIXED: Changed from #ffffff00 to #ffffff */
   margin-bottom: 20px;
   font-size: 1.4rem;
   border-bottom: 3px solid rgba(255, 255, 255, 0.3);
+  /* FIXED: Added transparency */
   padding-bottom: 12px;
   font-weight: 600;
   position: relative;
@@ -98,7 +103,7 @@
   z-index: 2;
 }
 
-.form-group {
+.billing-form .form-group {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -377,8 +382,8 @@
   text-align: center;
 }
 
-/* Form Elements */
-.form-group label {
+/* Form Elements - FIXED: Transparent input with white text */
+.billing-form .form-group label {
   margin-bottom: 10px;
   font-weight: 600;
   color: #ffffff;
@@ -391,23 +396,24 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
-.form-group label::after {
+.billing-form .form-group label::after {
   content: attr(data-required);
   color: #ff6b6b;
   font-size: 0.8rem;
   margin-left: 2px;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
+.billing-form .form-group input,
+.billing-form .form-group select,
+.billing-form .form-group textarea {
   padding: 14px 16px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.3s ease;
   font-family: inherit;
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: transparent !important;
+  background-color: transparent !important;
   backdrop-filter: blur(5px);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
   position: relative;
@@ -415,35 +421,73 @@
   color: #ffffff !important;
 }
 
-.form-group input::placeholder,
-.form-group textarea::placeholder,
-.form-group select::placeholder {
+.billing-form .form-group input::placeholder,
+.billing-form .form-group textarea::placeholder,
+.billing-form .form-group select::placeholder {
   color: rgba(255, 255, 255, 0.6) !important;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
+/* FIXED: Input focus state - Keep transparent background */
+.billing-form .form-group input:focus,
+.billing-form .form-group select:focus,
+.billing-form .form-group textarea:focus {
   outline: none;
   border-color: rgba(255, 255, 255, 0.6);
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1), inset 0 1px 3px rgba(0, 0, 0, 0.05);
   transform: translateY(-1px);
   z-index: 6;
+  color: #ffffff !important;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* FIXED: Text when input has value */
+.billing-form .form-group input:not(:placeholder-shown),
+.billing-form .form-group textarea:not(:placeholder-shown) {
+  color: #ffffff !important;
+  background: transparent !important;
+  background-color: transparent !important;
 }
 
 /* Enhanced validation styles */
 .form-group input.error {
   border-color: #ff6b6b;
   box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
-  background: rgba(255, 107, 107, 0.05) !important;
+  background: rgba(255, 107, 107, 0.08) !important;
   z-index: 6;
+  color: #ffffff !important;
 }
 
 .form-group input.success {
   border-color: #51cf66;
   box-shadow: 0 0 0 3px rgba(81, 207, 102, 0.1);
-  background: rgba(81, 207, 102, 0.05) !important;
+  background: rgba(81, 207, 102, 0.08) !important;
   z-index: 6;
+  color: #ffffff !important;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Specific input types */
+.billing-form .form-group input[type="text"],
+.billing-form .form-group input[type="email"],
+.billing-form .form-group input[type="tel"],
+.billing-form .form-group input[type="number"],
+.billing-form .form-group textarea {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* Money input fields */
+.form-group input.money-input {
+  background: transparent !important;
+  color: #ffffff !important;
+  /* FIXED: Solid white */
 }
 
 .error-message {
@@ -472,6 +516,17 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
+/* Remove default browser autofill styling */
+.billing-form .form-group input:-webkit-autofill,
+.billing-form .form-group input:-webkit-autofill:hover,
+.billing-form .form-group input:-webkit-autofill:focus,
+.billing-form .form-group input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px rgba(0, 0, 0, 0) inset !important;
+  background-color: transparent !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 /* Services Grid */
 .services-grid {
   display: grid;
@@ -492,7 +547,8 @@
   position: relative;
   overflow: hidden;
   z-index: 2;
-  color: #ffffff;
+  color: #ffffff !important;
+  /* FIXED: Changed from #ffffff03 to #ffffff */
 }
 
 .service-card:hover {
@@ -505,6 +561,39 @@
   background: rgba(255, 255, 255, 0.15) !important;
   border-color: rgba(255, 255, 255, 0.4);
   box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Service Card Content - FIXED: Added proper spacing */
+.service-header {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.service-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #ffffff !important;
+  /* FIXED: Changed from #f6f0f000 to #ffffff */
+  line-height: 1.4;
+}
+
+.service-price {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #51cf66 !important;
+  white-space: nowrap;
+}
+
+.service-description {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-top: 8px;
+  margin-left: 34px;
+  padding-left: 0;
 }
 
 /* Employees Grid */
@@ -649,31 +738,30 @@
   .employees-grid {
     grid-template-columns: 1fr;
   }
+
+  .service-description {
+    margin-left: 30px;
+  }
 }
 
 /* Additional transparent styles */
 .info-message {
-  color: rgba(255, 255, 255, 0) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
   text-align: center;
   padding: 20px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.service-header,
 .employee-info {
   color: #ffffff !important;
 }
 
-.service-name,
-.service-price,
 .employee-name,
 .employee-code {
-  color: #f6f0f0fc !important;
-}
-
-.service-description {
-  color: rgb(245, 13, 13) !important;
+  color: #ffffff !important;
+  /* FIXED: Changed from #f6f0f0fc to #ffffff */
 }
 
 .summary-row {
@@ -681,8 +769,9 @@
 }
 
 .summary-row.total {
-  color: #ffffff00 !important;
+  color: #ffffff !important;
   font-weight: bold;
+  font-size: 1.2rem;
 }
 
 /* Ensure all text has proper contrast */
@@ -696,28 +785,25 @@
 
 /* ===== LARGER CHECKBOXES ===== */
 
-/* Service Card Checkboxes */
 .service-card .service-header input[type="checkbox"] {
   width: 22px !important;
   height: 22px !important;
-  margin-right: 12px !important;
+  margin-top: 2px;
   cursor: pointer;
-  transform: scale(1.2);
   accent-color: #667eea;
+  flex-shrink: 0;
 }
 
 .service-card .service-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
-/* Employee Card Checkboxes */
 .employee-card .employee-checkbox input[type="checkbox"] {
-  width: 15px !important;
-  height: 15px !important;
+  width: 18px !important;
+  height: 18px !important;
   cursor: pointer;
-  transform: scale(1.2);
   accent-color: #667eea;
 }
 
@@ -727,38 +813,31 @@
   justify-content: center;
 }
 
-/* Hover effects for better UX */
 .service-card .service-header input[type="checkbox"]:hover,
 .employee-card .employee-checkbox input[type="checkbox"]:hover {
-  transform: scale(1.3);
+  transform: scale(1.1);
   transition: transform 0.2s ease;
 }
 
-/* Checked state styling */
 .service-card .service-header input[type="checkbox"]:checked,
 .employee-card .employee-checkbox input[type="checkbox"]:checked {
-  transform: scale(1.2);
   box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
 }
 
-/* Focus state for accessibility */
 .service-card .service-header input[type="checkbox"]:focus,
 .employee-card .employee-checkbox input[type="checkbox"]:focus {
   outline: 2px solid #667eea;
   outline-offset: 2px;
 }
 
-/* Mobile responsive adjustments */
 @media (max-width: 768px) {
   .service-card .service-header input[type="checkbox"] {
-    width: 15px !important;
-    height: 15px !important;
-    transform: scale(1.1);
+    width: 20px !important;
+    height: 20px !important;
   }
 
   .employee-card .employee-checkbox input[type="checkbox"] {
     width: 18px !important;
     height: 18px !important;
-    transform: scale(1.1);
   }
 }

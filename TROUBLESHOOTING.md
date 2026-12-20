@@ -60,43 +60,37 @@ This will tell you EXACTLY what's wrong!
 
 ---
 
-### **Problem B: "Cannot connect to Google Apps Script"**
+### **Problem B: "Cannot connect to Google Apps Script" (CORS Error)**
 
-This means the `.env` is configured but the URL is wrong or script isn't deployed.
+This is the most common issue. Usually, it's because of the URL suffix.
 
 **Fix:**
 
-#### **Check 1: Is Google Apps Script Deployed?**
-1. Open Google Sheets
-2. Extensions → Apps Script
-3. Click **Deploy** → **Manage deployments**
-4. Is there an "Active" deployment?
-   - ✅ YES: Copy the Web app URL
-   - ❌ NO: Follow deployment steps below
+#### **Check 1: Are you using the /dev URL?**
+If your URL ends in `/dev`, Google requires you to be logged in to your Google Account in the browser. 
+If you are using a Private window or a different browser, it will fail with a **CORS error**.
 
-#### **Check 2: Deploy Google Apps Script**
-1. In Apps Script editor, click **Deploy** → **New deployment**
-2. Click gear icon ⚙️ next to "Select type"
-3. Choose **Web app**
-4. Settings:
-   - Description: "Maan Service API v1"
-   - Execute as: **Me** (your Google account)
-   - Who has access: **Anyone**
-5. Click **Deploy**
-6. **COPY the Web app URL** (looks like: `https://script.google.com/macros/s/AKfycbz.../exec`)
-7. You might need to authorize - click "Authorize access"
-8. Choose your Google account
-9. Click "Advanced" → "Go to <project name> (unsafe)" → "Allow"
-10. Copy the deployment URL
+**Solution:** 
+1. In Apps Script, go to **Deploy** → **New deployment**.
+2. Select **Web app**.
+3. Set **Who has access** to **Anyone**.
+4. Click **Deploy**.
+5. Copy the URL that ends in **`/exec`**.
+6. Update your `.env` with this new URL.
+7. Restart your dev server.
 
-#### **Check 3: Update .env**
-1. Open `d:\billing_app\.env`
-2. Update the URL:
-   ```
-   VITE_GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/YOUR_ACTUAL_ID/exec
-   ```
-3. Save file
-4. **Restart dev server**: Stop (`Ctrl+C`) and run `npm run dev`
+---
+
+### **🛡️ SECURITY CHECK**
+
+We take security seriously. Here is what you should know:
+
+1. **Passwords**: All login passwords are encrypted (hashed) using `bcryptjs` before being stored. Even if someone sees your Google Sheet, they cannot see the actual passwords.
+2. **Data Transport**: All data is sent over HTTPS (encrypted) to Google's servers.
+3. **Google Sheets**: Only the person you "Execute as" in the deployment settings has access to the spreadsheet unless you manually share it.
+4. **Local Data**: sensitive data is stored in your browser's `localStorage`. Clearing your browser data will wipe this local copy.
+
+**Recommendation:** Never set "Who has access" to "Anyone" if you are storing extremely sensitive data without additional server-side authentication. For this billing app, "Anyone" is required for the web app to speak to the script without a login redirect.
 
 ---
 

@@ -1,25 +1,29 @@
-import React, { useState, useRef } from 'react';
+import React, { forwardRef, useImperativeHandle, useState, useRef, useEffect } from 'react';
 import { format } from 'date-fns';
 import { getVehicleTypeById, getSubtypesByVehicleType } from '../config/vehicleTypes';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import './InvoiceDisplay.css';
 
-function InvoiceDisplay({ invoice, onNewInvoice }) {
-  const vehicleType = getVehicleTypeById(invoice.vehicle.type);
+const InvoiceDisplay = forwardRef(function InvoiceDisplay({ invoice, onNewInvoice }, ref) {
+  const vehicleType = getVehicleTypeById(invoice.vehicle.type) || {
+    name: invoice.vehicle.typeName || invoice.vehicle.type || 'Vehicle',
+    icon: ''
+  };
   const [showSendModal, setShowSendModal] = useState(false);
   const [sendMethod, setSendMethod] = useState('');
   const [email, setEmail] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
   const [isSending, setIsSending] = useState(false);
   const modalRef = useRef(null);
-  
-  // Get the subtype name if available
+
   const getSubtypeName = () => {
-    if (!invoice.vehicle.subtype) return null;
-    
+    if (!invoice.vehicle.subtype) return invoice.vehicle.subtypeName || null;
+
     try {
       const subtypes = getSubtypesByVehicleType(invoice.vehicle.type);
       const subtype = subtypes.find(st => st.id === invoice.vehicle.subtype);
-      return subtype?.name || null;
+      return subtype?.name || invoice.vehicle.subtypeName || invoice.vehicle.subtype || null;
     } catch (error) {
       console.error('Error getting subtype:', error);
       return null;
@@ -29,74 +33,59 @@ function InvoiceDisplay({ invoice, onNewInvoice }) {
   const subtypeName = getSubtypeName();
 
   const handlePrint = () => {
+    // Simple print - CSS handles the hiding/showing
     window.print();
   };
 
-  const handleDownload = () => {
-    const invoiceContent = `
-MAAN WATER SERVICE STATION
-==========================
+  const handleDownload = async () => {
+    const element = document.getElementById('invoice-content');
+    if (!element) return;
 
-Invoice #${invoice.id}
-Date: ${format(new Date(invoice.date), 'MMMM dd, yyyy')}
+    try {
+      setIsSending(true);
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#1a1a1a' // Match app background
+      });
 
-CUSTOMER INFORMATION:
---------------------
-Name: ${invoice.customer.name}
-${invoice.customer.company ? `Company: ${invoice.customer.company.name}\n` : ''}Phone: ${invoice.customer.phone || 'N/A'}
-Email: ${invoice.customer.email || 'N/A'}
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
 
-VEHICLE INFORMATION:
--------------------
-Type: ${vehicleType?.icon} ${vehicleType?.name}
-${subtypeName ? `Sub Type: ${subtypeName}\n` : ''}License: ${invoice.vehicle.license || 'N/A'}
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
-${invoice.employees ? `EMPLOYEE INFORMATION:
--------------------
-${invoice.employees.map(emp => `Employee: ${emp.name} - Tips: ₹${emp.tips.toFixed(2)}`).join('\n')}
-Total Tips: ₹${(invoice.tips || 0).toFixed(2)}` : invoice.employee ? `EMPLOYEE INFORMATION:
--------------------
-Employee: ${invoice.employee.name}
-Tips: ₹${(invoice.tips || 0).toFixed(2)}` : ''}
+      // Ensure it fits on a single page by scaling down if necessary
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      let scaleFactor = 1;
+      if (pdfHeight > pageHeight) {
+        scaleFactor = pageHeight / pdfHeight;
+      }
 
-SERVICES:
---------
-${invoice.items.map((item, index) => 
-  `${index + 1}. ${item.serviceName} - ₹${item.price.toFixed(2)}`
-).join('\n')}
-
-SUMMARY:
---------
-Subtotal: ₹${invoice.subtotal.toFixed(2)}
-${invoice.tips > 0 ? `Tips: ₹${invoice.tips.toFixed(2)}\n` : ''}${invoice.additionalCharge > 0 ? `Additional Charge: ₹${invoice.additionalCharge.toFixed(2)}\n` : ''}${invoice.discount > 0 ? `Discount: -₹${invoice.discount.toFixed(2)}\n` : ''}TOTAL: ₹${invoice.total.toFixed(2)}
-
-${invoice.notes ? `\nNOTES:\n${invoice.notes}` : ''}
-
-${invoice.signature ? `\nCUSTOMER SIGNATURE: [Attached as Image]` : ''}
-
-Thank you for your business!
-    `.trim();
-
-    const blob = new Blob([invoiceContent], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `invoice-${invoice.id}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight * scaleFactor);
+      pdf.save(`invoice-${invoice.id}.pdf`);
+      setIsSending(false);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('Error generating PDF. Please try again.');
+      setIsSending(false);
+    }
   };
 
-  // FIXED: Simple WhatsApp message generator without complex formatting
   const generateWhatsAppMessage = () => {
-    // Build services list
-    const servicesList = invoice.items.map((item, index) => 
+    const servicesList = invoice.items.map((item, index) =>
       `${index + 1}. ${item.serviceName} - ₹${item.price.toFixed(2)}`
     ).join('\n');
 
-    // Build employee info
     let employeeInfo = '';
     if (invoice.employees) {
-      employeeInfo = `EMPLOYEES:\n${invoice.employees.map(emp => 
+      employeeInfo = `EMPLOYEES:\n${invoice.employees.map(emp =>
         `• ${emp.name} - Tips: ₹${emp.tips.toFixed(2)}`
       ).join('\n')}\nTotal Tips: ₹${invoice.tips.toFixed(2)}`;
     } else if (invoice.employee) {
@@ -106,16 +95,13 @@ Thank you for your business!
       }
     }
 
-    // Build additional charges
     const additionalLines = [];
     if (invoice.tips > 0) additionalLines.push(`Tips: ₹${invoice.tips.toFixed(2)}`);
     if (invoice.additionalCharge > 0) additionalLines.push(`Additional Charge: ₹${invoice.additionalCharge.toFixed(2)}`);
     if (invoice.discount > 0) additionalLines.push(`Discount: -₹${invoice.discount.toFixed(2)}`);
 
-    // Add signature note if available
     const signatureNote = invoice.signature ? '\n✅ Customer Signature: Attached' : '';
 
-    // Create the complete message
     const message = `MAAN WATER SERVICE STATION
 INVOICE RECEIPT
 
@@ -154,6 +140,12 @@ Professional Vehicle Cleaning Services`;
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    printInvoice: handlePrint,
+    downloadInvoice: handleDownload,
+    openSendDialog: handleSendInvoice
+  }));
+
   const getDefaultWhatsappNumber = () => {
     if (invoice.customer.phone) {
       return invoice.customer.phone;
@@ -178,7 +170,6 @@ Professional Vehicle Cleaning Services`;
     }
   };
 
-  // FIXED: WhatsApp function with proper encoding
   const sendViaWhatsApp = () => {
     const number = whatsappNumber || getDefaultWhatsappNumber();
     if (!number) {
@@ -186,44 +177,35 @@ Professional Vehicle Cleaning Services`;
       return;
     }
 
-    // Clean the number
     const cleanNumber = number.replace(/\D/g, '');
     if (cleanNumber.length < 10) {
       alert('Please enter a valid phone number with country code (e.g., 91XXXXXXXXXX)');
       return;
     }
 
-    // Generate message
     const message = generateWhatsAppMessage();
-    
-    // PROPERLY encode the message - using encodeURIComponent for the entire message
     const encodedMessage = encodeURIComponent(message);
-    
-    // Use wa.me instead of web.whatsapp.com for better compatibility
     const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodedMessage}`;
-    
-    // Show preview before sending
+
     const userConfirmed = window.confirm(
       `Send invoice to: ${number}\n\n` +
       `This will open WhatsApp with the complete invoice message.\n\n` +
       `Click OK to proceed.`
     );
-    
+
     if (userConfirmed) {
-      // Open WhatsApp
       window.open(whatsappUrl, '_blank');
-      
+
       setTimeout(() => {
         alert(`✅ Invoice sent to WhatsApp!\n\n` +
-              `Message successfully delivered to customer.`);
+          `Message successfully delivered to customer.`);
       }, 1000);
-      
+
       setShowSendModal(false);
       setWhatsappNumber('');
     }
   };
 
-  // Preview function
   const previewWhatsAppMessage = () => {
     const message = generateWhatsAppMessage();
     alert(`📱 WhatsApp Message Preview:\n\n${message}\n\nThis complete message will be sent to the customer.`);
@@ -249,7 +231,6 @@ Professional Vehicle Cleaning Services`;
     setIsSending(false);
   };
 
-  // Draggable modal functionality
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -267,7 +248,7 @@ Professional Vehicle Cleaning Services`;
 
   const handleMouseMove = (e) => {
     if (!isDragging) return;
-    
+
     setPosition({
       x: e.clientX - dragOffset.x,
       y: e.clientY - dragOffset.y
@@ -278,12 +259,11 @@ Professional Vehicle Cleaning Services`;
     setIsDragging(false);
   };
 
-  // Add event listeners for dragging
-  React.useEffect(() => {
+  useEffect(() => {
     if (isDragging) {
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
-      
+
       return () => {
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
@@ -308,10 +288,9 @@ Professional Vehicle Cleaning Services`;
         </button>
       </div>
 
-      {/* Send Invoice Modal - Now draggable and properly positioned */}
       {showSendModal && (
         <div className="modal-overlay">
-          <div 
+          <div
             ref={modalRef}
             className="send-invoice-modal"
             style={{
@@ -322,14 +301,14 @@ Professional Vehicle Cleaning Services`;
           >
             <div className="modal-header" style={{ cursor: 'grab' }}>
               <h3>Send Invoice</h3>
-              <button 
+              <button
                 onClick={closeModal}
                 className="close-btn"
               >
                 ×
               </button>
             </div>
-            
+
             <div className="modal-content">
               <div className="method-selection">
                 <h4>Choose sending method:</h4>
@@ -378,7 +357,7 @@ Professional Vehicle Cleaning Services`;
                     <br />
                     Format: 91XXXXXXXXXX (include country code)
                   </small>
-                  
+
                   <div className="whatsapp-preview">
                     <strong>WhatsApp Features:</strong>
                     <div className="feature-list">
@@ -388,8 +367,8 @@ Professional Vehicle Cleaning Services`;
                       <p>✅ Customer can save in chat</p>
                       {invoice.signature && <p>✅ Customer signature included</p>}
                     </div>
-                    
-                    <button 
+
+                    <button
                       onClick={previewWhatsAppMessage}
                       className="preview-btn"
                       type="button"
@@ -402,14 +381,14 @@ Professional Vehicle Cleaning Services`;
             </div>
 
             <div className="modal-actions">
-              <button 
+              <button
                 onClick={closeModal}
                 className="cancel-btn"
                 disabled={isSending}
               >
                 Cancel
               </button>
-              <button 
+              <button
                 onClick={handleSend}
                 disabled={isSending || (sendMethod === 'email' && !email) || (sendMethod === 'whatsapp' && !whatsappNumber)}
                 className="send-confirm-btn"
@@ -421,11 +400,10 @@ Professional Vehicle Cleaning Services`;
         </div>
       )}
 
-      {/* Original invoice template - completely preserved */}
       <div className="invoice-content" id="invoice-content">
         <div className="invoice-header">
           <div className="invoice-logo">
-            <img src="/logo.png" alt="Maan Water Service Station Logo" className="invoice-logo-img" />
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="Maan Water Service Station Logo" className="invoice-logo-img" />
             <div className="invoice-logo-text">
               <h1>Maan Water Service Station</h1>
               <p>Professional Vehicle Cleaning Services</p>
@@ -441,28 +419,26 @@ Professional Vehicle Cleaning Services`;
         <div className="invoice-details">
           <div className="detail-section">
             <h3>Customer Information</h3>
-            <p><strong>Name:</strong> {invoice.customer.name}</p>
+            <p><strong>Name:</strong> <span>{invoice.customer.name}</span></p>
             {invoice.customer.company && (
-              <p><strong>Company:</strong> {invoice.customer.company.name}</p>
+              <p><strong>Company:</strong> <span>{invoice.customer.company.name}</span></p>
             )}
             {invoice.customer.phone && (
-              <p><strong>Phone:</strong> {invoice.customer.phone}</p>
+              <p><strong>Phone:</strong> <span>{invoice.customer.phone}</span></p>
             )}
             {invoice.customer.email && (
-              <p><strong>Email:</strong> {invoice.customer.email}</p>
+              <p><strong>Email:</strong> <span>{invoice.customer.email}</span></p>
             )}
           </div>
 
           <div className="detail-section">
             <h3>Vehicle Information</h3>
-            <p>
-              <strong>Type:</strong> {vehicleType?.icon} {vehicleType?.name}
-            </p>
+            <p><strong>Type:</strong> <span>{vehicleType?.icon} {vehicleType?.name}</span></p>
             {subtypeName && (
-              <p><strong>Sub Type:</strong> {subtypeName}</p>
+              <p><strong>Sub Type:</strong> <span>{subtypeName}</span></p>
             )}
             {invoice.vehicle.license && (
-              <p><strong>License Plate:</strong> {invoice.vehicle.license}</p>
+              <p><strong>License Plate:</strong> <span>{invoice.vehicle.license}</span></p>
             )}
           </div>
 
@@ -475,17 +451,18 @@ Professional Vehicle Cleaning Services`;
                   <ul className="employees-list">
                     {invoice.employees.map((emp, index) => (
                       <li key={index}>
-                        {emp.name} - Tips: ₹{emp.tips.toFixed(2)}
+                        <span>{emp.name}</span>
+                        <span className="tips-amount">Tips: ₹{emp.tips.toFixed(2)}</span>
                       </li>
                     ))}
                   </ul>
-                  <p><strong>Total Tips:</strong> ₹{invoice.tips.toFixed(2)}</p>
+                  <p><strong>Total Tips:</strong> <span>₹{invoice.tips.toFixed(2)}</span></p>
                 </>
               ) : (
                 <>
-                  <p><strong>Employee:</strong> {invoice.employee.name}</p>
+                  <p><strong>Employee:</strong> <span>{invoice.employee.name}</span></p>
                   {invoice.tips > 0 && (
-                    <p><strong>Tips:</strong> ₹{invoice.tips.toFixed(2)}</p>
+                    <p><strong>Tips:</strong> <span>₹{invoice.tips.toFixed(2)}</span></p>
                   )}
                 </>
               )}
@@ -544,14 +521,13 @@ Professional Vehicle Cleaning Services`;
           </div>
         </div>
 
-        {/* Signature Section */}
         {invoice.signature && (
           <div className="signature-section">
             <h3>Customer Signature</h3>
             <div className="signature-container">
-              <img 
-                src={invoice.signature} 
-                alt="Customer Signature" 
+              <img
+                src={invoice.signature}
+                alt="Customer Signature"
                 className="signature-image"
               />
               <div className="signature-timestamp">
@@ -575,6 +551,6 @@ Professional Vehicle Cleaning Services`;
       </div>
     </div>
   );
-}
+});
 
 export default InvoiceDisplay;

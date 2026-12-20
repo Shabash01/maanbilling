@@ -1,39 +1,42 @@
+// src/components/Auth/Profile.jsx - Updated with password management
 import React, { useState, useEffect } from 'react';
+import bcrypt from 'bcryptjs';
 import './Profile.css';
 
-const Profile = ({ currentUser, onUpdateUser }) => {
-  const [isEditing, setIsEditing] = useState(false);
+const Profile = ({ user, onUpdate, onCancel }) => {
   const [formData, setFormData] = useState({
-    username: '',
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+    role: '',
+    profileImage: null,
     currentPassword: '',
     newPassword: '',
-    confirmPassword: '',
-    contact: {
-      name: '',
-      phone: '',
-      email: '',
-      address: ''
-    }
+    confirmPassword: ''
   });
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [previewImage, setPreviewImage] = useState(null);
+  const [passwordError, setPasswordError] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   useEffect(() => {
-    if (currentUser) {
+    if (user) {
       setFormData({
-        username: currentUser.username || '',
+        name: user.name || '',
+        email: user.email || '',
+        phone: user.phone || '',
+        address: user.address || '',
+        role: user.role || 'Administrator',
+        profileImage: user.profileImage || null,
         currentPassword: '',
         newPassword: '',
-        confirmPassword: '',
-        contact: currentUser.contact || {
-          name: '',
-          phone: '',
-          email: '',
-          address: ''
-        }
+        confirmPassword: ''
       });
+      if (user.profileImage) {
+        setPreviewImage(user.profileImage);
+      }
     }
-  }, [currentUser]);
+  }, [user]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -41,292 +44,405 @@ const Profile = ({ currentUser, onUpdateUser }) => {
       ...prev,
       [name]: value
     }));
+    
+    // Clear password error when user types
+    if (name.includes('Password')) {
+      setPasswordError('');
+    }
   };
 
-  const handleContactChange = (e) => {
-    const { name, value } = e.target;
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validate file size (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Image size should be less than 2MB');
+        return;
+      }
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file');
+        return;
+      }
+
+      // Create a preview URL
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewImage(reader.result);
+        setFormData(prev => ({
+          ...prev,
+          profileImage: reader.result
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setPreviewImage(null);
     setFormData(prev => ({
       ...prev,
-      contact: {
-        ...prev.contact,
-        [name]: value
-      }
+      profileImage: null
     }));
   };
 
-  const validateForm = () => {
-    if (formData.newPassword && formData.newPassword !== formData.confirmPassword) {
-      setError('New passwords do not match');
-      return false;
+  const validateCurrentPassword = async () => {
+    if (!formData.currentPassword) {
+      return { valid: false, error: 'Current password is required' };
     }
-    if (formData.newPassword && formData.newPassword.length < 3) {
-      setError('Password must be at least 3 characters long');
-      return false;
-    }
-    return true;
-  };
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setError('');
-    setMessage('');
-
-    if (!validateForm()) return;
 
     try {
-      const users = JSON.parse(localStorage.getItem('appUsers') || '[]');
-      const currentUsers = users.length > 0 ? users : [
-        {
-          id: '1',
-          username: 'Master',
-          password: '123',
-          role: 'admin',
-          contact: { name: 'Administrator', phone: '', email: '', address: '' },
-          canChangeCredentials: true
-        },
-        {
-          id: '2',
-          username: 'service provider',
-          password: '456',
-          role: 'employee',
-          contact: { name: 'Service Provider', phone: '', email: '', address: '' },
-          canChangeCredentials: true
-        }
-      ];
+      // Get user from storage to verify current password
+      const storedUsers = localStorage.getItem('maanWaterServiceUsers');
+      if (!storedUsers) return { valid: false, error: 'User not found' };
 
-      const userIndex = currentUsers.findIndex(u => u.id === currentUser.id);
+      const users = JSON.parse(storedUsers);
+      const currentUser = users.find(u => u.id === user.id);
       
-      if (userIndex === -1) {
-        setError('User not found');
-        return;
-      }
+      if (!currentUser) return { valid: false, error: 'User not found' };
 
-      // Verify current password if changing credentials
-      if (formData.currentPassword && currentUsers[userIndex].password !== formData.currentPassword) {
-        setError('Current password is incorrect');
-        return;
-      }
-
-      // Update user data
-      const updatedUser = {
-        ...currentUsers[userIndex],
-        username: formData.username,
-        contact: formData.contact
+      const isValid = await bcrypt.compare(formData.currentPassword, currentUser.password);
+      
+      return { 
+        valid: isValid, 
+        error: isValid ? '' : 'Current password is incorrect' 
       };
-
-      // Update password if provided
-      if (formData.newPassword) {
-        updatedUser.password = formData.newPassword;
-      }
-
-      currentUsers[userIndex] = updatedUser;
-
-      // Update localStorage
-      localStorage.setItem('appUsers', JSON.stringify(currentUsers));
-      
-      // Update current user session
-      const updatedCurrentUser = {
-        ...currentUser,
-        username: formData.username,
-        contact: formData.contact
-      };
-      localStorage.setItem('currentUser', JSON.stringify(updatedCurrentUser));
-      
-      onUpdateUser(updatedCurrentUser);
-      setMessage('Profile updated successfully!');
-      setIsEditing(false);
-      
-      // Clear password fields
-      setFormData(prev => ({
-        ...prev,
-        currentPassword: '',
-        newPassword: '',
-        confirmPassword: ''
-      }));
-
-    } catch (err) {
-      setError('Failed to update profile');
+    } catch (error) {
+      console.error('Password validation error:', error);
+      return { valid: false, error: 'Password verification failed' };
     }
   };
 
-  if (!currentUser) {
-    return <div>Please log in to view profile</div>;
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+    
+    // Check if password is being changed
+    const isPasswordChange = formData.newPassword || formData.confirmPassword || formData.currentPassword;
+    
+    if (isPasswordChange) {
+      setIsChangingPassword(true);
+      
+      // Validate all password fields are filled
+      if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
+        setPasswordError('All password fields are required for password change');
+        setIsChangingPassword(false);
+        return;
+      }
+      
+      if (formData.newPassword.length < 8) {
+        setPasswordError('New password must be at least 8 characters long');
+        setIsChangingPassword(false);
+        return;
+      }
+      
+      if (formData.newPassword !== formData.confirmPassword) {
+        setPasswordError('New passwords do not match');
+        setIsChangingPassword(false);
+        return;
+      }
+      
+      // Verify current password
+      const validation = await validateCurrentPassword();
+      if (!validation.valid) {
+        setPasswordError(validation.error);
+        setIsChangingPassword(false);
+        return;
+      }
+    }
+
+    // Create updated user object
+    const updatedUser = {
+      ...user,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      address: formData.address.trim(),
+      role: formData.role,
+      profileImage: formData.profileImage,
+      lastUpdated: new Date().toISOString()
+    };
+
+    // If password was changed, add the hashed password
+    if (isPasswordChange) {
+      try {
+        const hashedPassword = await bcrypt.hash(formData.newPassword, 10);
+        updatedUser.newPassword = hashedPassword;
+      } catch (error) {
+        console.error('Password hashing error:', error);
+        setPasswordError('Failed to secure new password');
+        setIsChangingPassword(false);
+        return;
+      }
+    }
+
+    // Call the update function
+    onUpdate(updatedUser);
+    setIsChangingPassword(false);
+  };
+
+  const handleCancel = () => {
+    // Clear password fields
+    setFormData(prev => ({
+      ...prev,
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: ''
+    }));
+    setPasswordError('');
+    onCancel();
+  };
+
+  const generateSecurePassword = () => {
+    const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+    let password = '';
+    for (let i = 0; i < 12; i++) {
+      password += charset.charAt(Math.floor(Math.random() * charset.length));
+    }
+    
+    setFormData(prev => ({
+      ...prev,
+      newPassword: password,
+      confirmPassword: password
+    }));
+  };
 
   return (
     <div className="profile-container">
-      <div className="profile-header">
-        <h1>👤 User Profile</h1>
-        <p>Manage your account settings and contact information</p>
-      </div>
-
-      <div className="profile-card">
-        <div className="profile-section">
-          <div className="section-header">
-            <h3>Account Information</h3>
-            <button 
-                onClick={() => setIsEditing(!isEditing)}
-                className="fixed-edit-btn"
-            >
-                {isEditing ? '❌ Cancel' : '✏️ Edit Profile'}
-            </button>
-          </div>
-
-          <form onSubmit={handleSave} className="profile-form">
-            {message && <div className="success-message">{message}</div>}
-            {error && <div className="error-message">{error}</div>}
-
-            <div className="form-grid">
-              <div className="form-group">
-                <label>Username *</label>
-                <input
-                  type="text"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleInputChange}
-                  required
-                  disabled={!isEditing}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Role</label>
-                <input
-                  type="text"
-                  value={currentUser.role}
-                  disabled
-                  className="disabled-input"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Full Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.contact.name}
-                  onChange={handleContactChange}
-                  required
-                  disabled={!isEditing}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Phone</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.contact.phone}
-                  onChange={handleContactChange}
-                  disabled={!isEditing}
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.contact.email}
-                  onChange={handleContactChange}
-                  disabled={!isEditing}
-                />
-              </div>
-
-              <div className="form-group full-width">
-                <label>Address</label>
-                <textarea
-                  name="address"
-                  value={formData.contact.address}
-                  onChange={handleContactChange}
-                  disabled={!isEditing}
-                  rows="3"
-                />
-              </div>
-            </div>
-
-            {currentUser.canChangeCredentials && (
-              <div className="password-section">
-                <h4>Change Password</h4>
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label>Current Password</label>
-                    <input
-                      type="password"
-                      name="currentPassword"
-                      value={formData.currentPassword}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      placeholder="Enter current password"
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>New Password</label>
-                    <input
-                      type="password"
-                      name="newPassword"
-                      value={formData.newPassword}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      placeholder="Enter new password"
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Confirm New Password</label>
-                    <input
-                      type="password"
-                      name="confirmPassword"
-                      value={formData.confirmPassword}
-                      onChange={handleInputChange}
-                      disabled={!isEditing}
-                      placeholder="Confirm new password"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {isEditing && (
-              <div className="form-actions">
-                <button type="submit" className="save-btn">
-                  Save Changes
-                </button>
-                <button 
-                  type="button" 
-                  onClick={() => setIsEditing(false)}
-                  className="cancel-btn"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-          </form>
+      <form onSubmit={handleSubmit} className="profile-form">
+        <div className="profile-header">
+          <h2>User Profile</h2>
+          <p className="profile-subtitle">Manage your account settings</p>
         </div>
 
-        <div className="profile-info">
-          <h4>Profile Information</h4>
-          <div className="info-grid">
+        {/* Profile Image Section */}
+        <div className="profile-image-section">
+          <div className="image-preview">
+            {previewImage ? (
+              <img src={previewImage} alt="Profile Preview" className="profile-preview" />
+            ) : (
+              <div className="profile-placeholder">
+                <span className="placeholder-icon">👤</span>
+              </div>
+            )}
+          </div>
+          <div className="image-actions">
+            <label className="image-upload-btn">
+              📷 Upload Photo (max 2MB)
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageChange}
+                style={{ display: 'none' }}
+              />
+            </label>
+            {previewImage && (
+              <button
+                type="button"
+                className="remove-image-btn"
+                onClick={handleRemoveImage}
+              >
+                ❌ Remove
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Personal Information */}
+        <div className="form-section">
+          <h3 className="section-title">Personal Information</h3>
+          
+          <div className="form-group">
+            <label>Full Name *</label>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Email Address *</label>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Phone Number</label>
+            <input
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleInputChange}
+              placeholder="Enter your phone number"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Address</label>
+            <textarea
+              name="address"
+              value={formData.address}
+              onChange={handleInputChange}
+              placeholder="Enter your address"
+              rows="3"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Role</label>
+            <select
+              name="role"
+              value={formData.role}
+              onChange={handleInputChange}
+              disabled={user?.isInitialAdmin}
+            >
+              <option value="Administrator">Administrator</option>
+              <option value="Service Provider">Service Provider</option>
+              <option value="Manager">Manager</option>
+              <option value="Employee">Employee</option>
+            </select>
+            {user?.isInitialAdmin && (
+              <small className="role-hint">Initial admin role cannot be changed</small>
+            )}
+          </div>
+        </div>
+
+        {/* Password Change Section */}
+        <div className="form-section">
+          <h3 className="section-title">Change Password</h3>
+          <p className="section-subtitle">Leave blank to keep current password</p>
+          
+          {passwordError && (
+            <div className="error-message">{passwordError}</div>
+          )}
+          
+          <div className="form-group">
+            <label>Current Password</label>
+            <input
+              type="password"
+              name="currentPassword"
+              value={formData.currentPassword}
+              onChange={handleInputChange}
+              placeholder="Enter current password"
+            />
+          </div>
+
+          <div className="form-group">
+            <div className="password-header">
+              <label>New Password (min. 8 characters)</label>
+              <button 
+                type="button" 
+                className="generate-password-btn"
+                onClick={generateSecurePassword}
+              >
+                🔐 Generate Secure
+              </button>
+            </div>
+            <input
+              type="password"
+              name="newPassword"
+              value={formData.newPassword}
+              onChange={handleInputChange}
+              placeholder="Enter new password"
+              minLength="8"
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Confirm New Password</label>
+            <input
+              type="password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleInputChange}
+              placeholder="Confirm new password"
+            />
+          </div>
+          
+          {formData.newPassword && (
+            <div className="password-strength">
+              <div className={`strength-indicator ${
+                formData.newPassword.length >= 12 ? 'strong' :
+                formData.newPassword.length >= 8 ? 'medium' : 'weak'
+              }`}>
+                <div className="strength-bar"></div>
+              </div>
+              <small>
+                Strength: {
+                  formData.newPassword.length >= 12 ? 'Strong' :
+                  formData.newPassword.length >= 8 ? 'Medium' : 'Weak'
+                }
+              </small>
+            </div>
+          )}
+        </div>
+
+        {/* Account Information */}
+        <div className="form-section">
+          <h3 className="section-title">Account Information</h3>
+          <div className="account-info">
             <div className="info-item">
               <span className="info-label">User ID:</span>
-              <span className="info-value">{currentUser.id}</span>
+              <span className="info-value">{user?.id || 'N/A'}</span>
             </div>
             <div className="info-item">
-              <span className="info-label">Role:</span>
-              <span className="info-value role-badge">{currentUser.role}</span>
+              <span className="info-label">Joined:</span>
+              <span className="info-value">
+                {user?.joiningDate ? new Date(user.joiningDate).toLocaleDateString() : 'N/A'}
+              </span>
             </div>
             <div className="info-item">
-              <span className="info-label">Username:</span>
-              <span className="info-value">{currentUser.username}</span>
+              <span className="info-label">Last Login:</span>
+              <span className="info-value">
+                {user?.lastLogin ? new Date(user.lastLogin).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Never'}
+              </span>
             </div>
-            <div className="info-item">
-              <span className="info-label">Full Name:</span>
-              <span className="info-value">{currentUser.contact?.name || 'Not set'}</span>
-            </div>
+            {user?.isInitialAdmin && (
+              <div className="info-item">
+                <span className="info-label">Account Type:</span>
+                <span className="info-value admin-badge">Initial Administrator</span>
+              </div>
+            )}
           </div>
         </div>
-      </div>
+
+        {/* Form Actions */}
+        <div className="form-actions">
+          <button
+            type="button"
+            className="cancel-btn"
+            onClick={handleCancel}
+            disabled={isChangingPassword}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="save-btn"
+            disabled={isChangingPassword}
+          >
+            {isChangingPassword ? (
+              <>
+                <span className="spinner"></span>
+                Updating...
+              </>
+            ) : (
+              '💾 Save Changes'
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

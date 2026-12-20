@@ -31,14 +31,24 @@
 }
 
 .stat-card {
-  background: white;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
   gap: 20px;
-  border-left: 5px solid #3498db;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 6px solid #3498db;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .stat-card:nth-child(2) {
@@ -46,7 +56,7 @@
 }
 
 .stat-card:nth-child(3) {
-  border-left-color: #27ae60;
+  border-left-color: #2ecc71;
 }
 
 .stat-card:nth-child(4) {
@@ -54,20 +64,25 @@
 }
 
 .stat-icon {
-  font-size: 2.5em;
-  opacity: 0.8;
+  font-size: 2.8em;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
 }
 
 .stat-info h3 {
-  font-size: 2em;
+  font-size: 2.2em;
   margin: 0;
   color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -1px;
 }
 
 .stat-info p {
-  margin: 5px 0 0 0;
-  color: #21e670;
-  font-weight: 500;
+  margin: 2px 0 0 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 /* Tabs */
@@ -85,18 +100,18 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  color: #7f8c8d;
+  color: #ffffff;
   border-bottom: 3px solid transparent;
   transition: all 0.3s;
 }
 
 .tab-btn.active {
-  color: #3498db;
+  color: #ffffff;
   border-bottom-color: #3498db;
 }
 
 .tab-btn:hover:not(.active) {
-  color: #3498db;
+  color: #ffffff;
   background: #397ec39a;
 }
 
@@ -261,12 +276,15 @@
 
 /* Bulk Actions Section */
 .bulk-actions-section {
-  background: rgba(255, 255, 255, 0.05) !important;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
-  border-left: 4px solid #3498db;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  margin-bottom: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 6px solid #667eea;
 }
 
 .bulk-actions-header {
@@ -328,46 +346,41 @@
 
 /* Table Styles with Improved Fixed Layout */
 .invoices-table-container {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  overflow-x: auto;
-  width: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 40px;
 }
 
 .invoices-table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  min-width: 1000px;
-}
-
-.invoices-table.collected-view {
-  min-width: 900px;
-  /* Smaller width for collected bills (no status column) */
+  min-width: 1100px;
 }
 
 .invoices-table th {
-  background: #34495e;
-  color: rgba(255, 255, 255, 0.151);
-  padding: 12px 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e6ed;
+  padding: 18px 12px;
   text-align: left;
-  font-weight: 600;
-  font-size: 13px;
-  border-right: 1px solid #2c3e50;
-}
-
-.invoices-table th:last-child {
-  border-right: none;
+  font-weight: 700;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .invoices-table td {
-  padding: 10px 8px;
-  border-bottom: 1px solid #ecf0f1;
-  vertical-align: top;
-  border-right: 1px solid #ecf0f1;
-  word-wrap: break-word;
-  overflow: hidden;
+  padding: 16px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+  color: rgba(255, 255, 255, 0.9);
+  transition: background 0.2s ease;
 }
 
 .invoices-table td:last-child {

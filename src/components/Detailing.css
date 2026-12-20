@@ -27,18 +27,18 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
-  color: #495057;
+  color: #ffffff;
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
 }
 
 .detailing-nav button:hover {
-  color: #667eea;
+  color: #ffffff;
   background: #7aaee3;
 }
 
 .detailing-nav button.active {
-  color: #667eea;
+  color: #ffffff;
   border-bottom-color: #667eea;
   background: rgba(255, 255, 255, 0);
 }
@@ -610,7 +610,7 @@ input[type="number"] {
 }
 
 .summary-card {
-  background: white;
+  background: rgba(255, 255, 255, 0);
   padding: 15px;
   border-radius: 6px;
   border: 1px solid #b3d9ff;

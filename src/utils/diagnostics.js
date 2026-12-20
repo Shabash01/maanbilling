@@ -25,6 +25,12 @@ window.testGoogleSheets = async function () {
     console.log('✅ Environment configured');
     console.log('   URL:', scriptURL, '\n');
 
+    if (scriptURL.endsWith('/dev')) {
+        console.warn('⚠️ WARNING: Using a /dev URL suffix.');
+        console.warn('   /dev URLs require active Google login and often cause CORS errors.');
+        console.warn('   For public access, use a versioned /exec URL.\n');
+    }
+
     // 2. Check if service loads
     console.log('2️⃣ Checking Google Sheets Service...');
     try {

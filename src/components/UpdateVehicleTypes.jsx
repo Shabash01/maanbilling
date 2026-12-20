@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
   VEHICLE_TYPES,
   getVehicleSubtypes,
@@ -10,6 +10,7 @@ import {
   getVehicleTypeById,
   updateVehicleType
 } from "../config/vehicleTypes";
+import googleSheetsService from "../services/googleSheetsService";
 import CustomDropdown from "./CustomDropdown";
 import "./UpdateVehicleTypes.css";
 
@@ -23,7 +24,8 @@ const VEHICLE_ICONS = [
 ];
 
 export default function UpdateVehicleTypes() {
-  const allVehicleTypes = getAllVehicleTypes();
+  const [vehicleRevision, setVehicleRevision] = useState(0);
+  const allVehicleTypes = useMemo(() => getAllVehicleTypes(), [vehicleRevision]);
   const [showAddVehicle, setShowAddVehicle] = useState(false);
   const [showEditVehicle, setShowEditVehicle] = useState(false);
   const [showAddSubType, setShowAddSubType] = useState(false);
@@ -53,9 +55,20 @@ export default function UpdateVehicleTypes() {
 
   // Load subtypes on component mount
   useEffect(() => {
-    const loadedSubtypes = getVehicleSubtypes();
-    setSubtypes(loadedSubtypes);
+    const refreshSettings = () => {
+      setSubtypes(getVehicleSubtypes());
+      setVehicleRevision(revision => revision + 1);
+    };
+    refreshSettings();
+    window.addEventListener('maanVehicleSettingsUpdated', refreshSettings);
+    return () => window.removeEventListener('maanVehicleSettingsUpdated', refreshSettings);
   }, []);
+
+  const persistVehicleSettings = async () => {
+    const vehicleTypes = JSON.parse(localStorage.getItem('maanWaterVehicleTypes') || '{}');
+    const vehicleSubtypes = getVehicleSubtypes();
+    await googleSheetsService.saveBusinessSettings({ vehicleTypes, vehicleSubtypes });
+  };
 
   // Reset edit form when vehicle type changes
   useEffect(() => {
@@ -99,7 +112,7 @@ export default function UpdateVehicleTypes() {
   };
 
   // Handle adding a new vehicle type
-  const handleAddVehicle = () => {
+  const handleAddVehicle = async () => {
     if (!newVehicleName.trim()) {
       alert("Please enter a vehicle type name");
       return;
@@ -119,20 +132,24 @@ export default function UpdateVehicleTypes() {
     const newType = addVehicleType(newVehicleName, selectedVehicleIcon);
 
     if (newType) {
+      try {
+        await persistVehicleSettings();
+      } catch (error) {
+        alert(error.message || 'Vehicle type saved locally but could not be synced.');
+        return;
+      }
       alert(`Vehicle type "${newVehicleName}" added successfully with icon ${selectedVehicleIcon}`);
       setNewVehicleName("");
       setSelectedVehicleIcon("🚗");
       setShowAddVehicle(false);
-
-      // Refresh the page to show the new vehicle type
-      window.location.reload();
+      setVehicleRevision(revision => revision + 1);
     } else {
       alert("Failed to add vehicle type. Please try again.");
     }
   };
 
   // Handle saving both vehicle and sub-type edits
-  const handleSaveEdits = () => {
+  const handleSaveEdits = async () => {
     if (!editingVehicleType || !editedVehicleName.trim()) {
       alert("Please select a vehicle type and enter a vehicle name");
       return;
@@ -185,16 +202,22 @@ export default function UpdateVehicleTypes() {
 
     if (successCount > 0) {
       const message = messages.length > 0 ? messages.join('\n') : `Successfully updated ${successCount} item(s)!`;
+      try {
+        await persistVehicleSettings();
+      } catch (error) {
+        alert(error.message || 'Vehicle settings were changed locally but could not be synced.');
+        return;
+      }
       alert(message);
-      // Refresh the page to show changes everywhere
-      window.location.reload();
+      setVehicleRevision(revision => revision + 1);
+      setSubtypes(getVehicleSubtypes());
     } else {
       alert("No changes were made. Please make sure you've entered new names or selected a different icon.");
     }
   };
 
   // Handle adding a new subtype
-  const handleAddSubType = () => {
+  const handleAddSubType = async () => {
     // Validate required fields
     if (!newSubType.vehicleTypeId || !newSubType.name.trim()) {
       alert("Please select a vehicle type and enter a subtype name");
@@ -221,6 +244,13 @@ export default function UpdateVehicleTypes() {
         id: `service_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
       }))
     );
+
+    try {
+      await persistVehicleSettings();
+    } catch (error) {
+      alert(error.message || 'Subtype saved locally but could not be synced.');
+      return;
+    }
 
     // Update local state
     const updatedSubtypes = getVehicleSubtypes();
