@@ -1252,14 +1252,6 @@ function bootstrapAdmin(user, token) {
     const sheet = usersSheet.sheet;
     const columns = usersSheet.columns;
     const values = sheet.getDataRange().getValues();
-    const hasAdministrator = values.slice(1).some(row =>
-      row[columns.id] && row[columns.role] === 'Administrator' &&
-      (columns.active < 0 || parseBooleanCell_(row[columns.active]) !== false)
-    );
-    if (hasAdministrator) {
-      return { success: false, error: 'An administrator account already exists. Sign in and manage accounts from User Management.' };
-    }
-
     const normalizedUsername = normalizeUsername_(username);
     if (values.slice(1).some(row =>
       getUsernameFromRow_(row, columns) &&
